@@ -42,7 +42,10 @@ void main() {
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Conexiones'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('workspace-title'))).data,
+        'Conexiones',
+      );
       expect(find.text('Sin perfiles de conexión'), findsOneWidget);
     });
   }
@@ -82,10 +85,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     container.read(appRouterProvider).go('/settings');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Configuración'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('workspace-title'))).data,
+      'Configuración',
+    );
     expect(find.text('Apariencia'), findsOneWidget);
     expect(find.text('Sistema'), findsWidgets);
     expect(container.read(themeModeProvider), isNotNull);

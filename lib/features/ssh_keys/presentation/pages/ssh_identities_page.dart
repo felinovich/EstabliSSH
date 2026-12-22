@@ -9,6 +9,7 @@ import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../application/services/ssh_identity_service.dart';
 import '../../domain/entities/ssh_identity.dart';
 
@@ -40,8 +41,9 @@ class SshIdentitiesPage extends ConsumerWidget {
                 child: identities.when(
                   data: (items) {
                     if (items.isEmpty) {
-                      return Center(
-                        child: Text(context.l10n.keysNoSshIdentitiesRegistered),
+                      return WorkspaceEmpty(
+                        material.Icons.key_outlined,
+                        context.l10n.keysNoSshIdentitiesRegistered,
                       );
                     }
                     return material.ListView.separated(
@@ -49,13 +51,13 @@ class SshIdentitiesPage extends ConsumerWidget {
                       separatorBuilder: (_, _) => const material.Divider(),
                       itemBuilder: (context, index) {
                         final identity = items[index];
-                        return material.ListTile(
+                        return WorkspaceRow(
+                          icon: material.Icons.key,
                           title: Text(identity.label),
                           subtitle: Text(
                             '${identity.algorithm} · ${identity.fingerprint}',
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          trailing: Wrap(
                             children: [
                               material.IconButton(
                                 tooltip: context.l10n.filesRename,

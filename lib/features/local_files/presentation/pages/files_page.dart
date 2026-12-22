@@ -14,6 +14,7 @@ import '../../../../core/filesystem/file_bookmark.dart';
 import '../../../../core/filesystem/file_entry.dart';
 import '../../../../core/filesystem/file_list_options.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/adaptive/notice.dart';
 import '../../../../core/utils/opaque_id.dart';
 import '../../../sessions/domain/entities/ssh_session.dart';
@@ -62,7 +63,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
       child: material.Material(
         color: material.Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.zero,
           child: sessionsAsync.when(
             data: (sessions) {
               _ensureSelectedSession(sessions);
@@ -71,7 +72,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
                   .toList(growable: false);
               final bookmarks =
                   bookmarksAsync.asData?.value ?? const <FileBookmark>[];
-              final compact = MediaQuery.sizeOf(context).width < 960;
+              final compact =
+                  MediaQuery.sizeOf(context).width < 840 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 20;
               final local = _buildLocalPanel(
                 context,
                 bookmarks
@@ -84,53 +87,62 @@ class _FilesPageState extends ConsumerState<FilesPage> {
                     .where((b) => b.side == FileBookmarkSide.remote)
                     .toList(),
               );
-              return Column(
-                children: [
-                  Flexible(
-                    flex: 2,
-                    fit: FlexFit.loose,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          _buildTopBar(context, connected),
-                          if (compact)
-                            Wrap(
-                              children: [
-                                for (final side in [false, true])
-                                  Semantics(
-                                    selected: _showRemote == side,
-                                    child: material.TextButton(
-                                      onPressed: () =>
-                                          setState(() => _showRemote = side),
-                                      child: Text(
-                                        side
-                                            ? context.l10n.commonRemote
-                                            : context.l10n.commonLocal,
+              return LayoutBuilder(
+                builder: (context, area) => Column(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: area.maxHeight * .36,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            _buildTopBar(context, connected),
+                            if (compact)
+                              Wrap(
+                                children: [
+                                  for (final side in [false, true])
+                                    Semantics(
+                                      selected: _showRemote == side,
+                                      child: material.TextButton(
+                                        style: material.TextButton.styleFrom(
+                                          backgroundColor: _showRemote == side
+                                              ? WorkspaceColors.of(context)
+                                                    .selection
+                                              : null,
+                                        ),
+                                        onPressed: () =>
+                                            setState(() => _showRemote = side),
+                                        child: Text(
+                                          side
+                                              ? context.l10n.commonRemote
+                                              : context.l10n.commonLocal,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
-                        ],
+                                ],
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: compact
-                        ? IndexedStack(
-                            index: _showRemote ? 1 : 0,
-                            children: [local, remote],
-                          )
-                        : Row(
-                            children: [
-                              Expanded(child: local),
-                              const SizedBox(width: 12),
-                              Expanded(child: remote),
-                            ],
-                          ),
-                  ),
-                ],
+                    Expanded(
+                      flex: 2,
+                      child: compact
+                          ? IndexedStack(
+                              index: _showRemote ? 1 : 0,
+                              children: [local, remote],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: local),
+                                const SizedBox(width: 14),
+                                Expanded(child: remote),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
               );
             },
             loading: () =>
@@ -150,79 +162,94 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     final selectedSession = connectedSessions
         .where((session) => session.id == _selectedSessionId)
         .toList(growable: false);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          width: 300,
-          child: material.DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _selectedSessionId,
-            decoration: material.InputDecoration(
-              labelText: context.l10n.filesSshSessionForRemotePanel,
-            ),
-            items: connectedSessions
-                .map(
-                  (session) => material.DropdownMenuItem(
-                    value: session.id,
-                    child: Text(
-                      '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+    final large =
+        MediaQuery.sizeOf(context).width >= 1180 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 15;
+    Widget command(String label, IconData icon, VoidCallback? action) => large
+        ? material.TextButton.icon(
+            onPressed: action,
+            icon: Icon(icon, size: 18),
+            label: Text(label),
+          )
+        : material.IconButton(
+            tooltip: label,
+            onPressed: action,
+            icon: Icon(icon),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(
+            width: MediaQuery.sizeOf(context).width < 550 ? 360 : 324,
+            child: material.DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _selectedSessionId,
+              decoration: material.InputDecoration(
+                labelText: MediaQuery.sizeOf(context).width < 550
+                    ? context.l10n.commonSshSession
+                    : context.l10n.filesSshSessionForRemotePanel,
+              ),
+              items: connectedSessions
+                  .map(
+                    (session) => material.DropdownMenuItem(
+                      value: session.id,
+                      child: Text(
+                        '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+                      ),
                     ),
-                  ),
-                )
-                .toList(growable: false),
-            onChanged: (value) async {
-              setState(() {
-                _selectedSessionId = value;
-                _remote = _remote.copyWith(
-                  currentPath: null,
-                  listing: null,
-                  selectedPaths: const <String>{},
-                );
-              });
-              if (value != null) {
-                await _loadInitialRemote(value);
-              }
-            },
+                  )
+                  .toList(growable: false),
+              onChanged: (value) async {
+                setState(() {
+                  _selectedSessionId = value;
+                  _remote = _remote.copyWith(
+                    currentPath: null,
+                    listing: null,
+                    selectedPaths: const <String>{},
+                  );
+                });
+                if (value != null) {
+                  await _loadInitialRemote(value);
+                }
+              },
+            ),
           ),
-        ),
 
-        material.TextButton.icon(
-          onPressed:
-              connectedSessions.isEmpty ||
-                  _local.selectedPaths.isEmpty ||
-                  _remote.currentPath == null
-              ? null
-              : () => _queueUploads(selectedSession: selectedSession),
-          icon: const material.Icon(material.Icons.upload_file),
-          label: Text(context.l10n.filesUploadSelection),
-        ),
-
-        material.TextButton.icon(
-          onPressed:
-              connectedSessions.isEmpty ||
-                  _remote.selectedPaths.isEmpty ||
-                  _local.currentPath == null
-              ? null
-              : () => _queueDownloads(selectedSession: selectedSession),
-          icon: const material.Icon(material.Icons.download),
-          label: Text(context.l10n.filesDownloadSelection),
-        ),
-
-        material.TextButton.icon(
-          onPressed: () => context.go('/transfers'),
-          icon: const material.Icon(material.Icons.sync_alt),
-          label: Text(context.l10n.filesViewQueue),
-        ),
-
-        material.TextButton.icon(
-          onPressed: _pickLocalDirectory,
-          icon: const material.Icon(material.Icons.folder_open),
-          label: Text(context.l10n.filesSelectLocalFolder),
-        ),
-      ],
+          command(
+            context.l10n.filesUploadSelection,
+            material.Icons.upload,
+            connectedSessions.isEmpty ||
+                    _local.selectedPaths.isEmpty ||
+                    _remote.currentPath == null
+                ? null
+                : () => _queueUploads(selectedSession: selectedSession),
+          ),
+          command(
+            context.l10n.filesDownloadSelection,
+            material.Icons.download,
+            connectedSessions.isEmpty ||
+                    _remote.selectedPaths.isEmpty ||
+                    _local.currentPath == null
+                ? null
+                : () => _queueDownloads(selectedSession: selectedSession),
+          ),
+          material.IconButton(
+            tooltip: context.l10n.filesViewQueue,
+            icon: const Icon(material.Icons.swap_vert),
+            onPressed: () => context.go('/transfers'),
+          ),
+          material.IconButton(
+            tooltip: context.l10n.filesSelectLocalFolder,
+            icon: const Icon(material.Icons.folder_open),
+            onPressed: _pickLocalDirectory,
+          ),
+        ],
+      ),
     );
   }
 
@@ -905,242 +932,346 @@ class _ExplorerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = state.listing?.entries ?? const <FileEntry>[];
-    return material.Card(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l = context.l10n;
+    final colors = WorkspaceColors.of(context);
+    final dense =
+        MediaQuery.sizeOf(context).width >= 840 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 16;
+    material.PopupMenuItem<VoidCallback> action(
+      String name,
+      VoidCallback? callback,
+    ) => material.PopupMenuItem(
+      enabled: callback != null,
+      value: callback,
+      child: Text(name),
+    );
+    return WorkspacePanel(
+      child: LayoutBuilder(
+        builder: (context, area) => Column(
           children: [
-            Flexible(
-              flex: 3,
-              fit: FlexFit.loose,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: area.maxHeight * .57),
               child: SingleChildScrollView(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        material.IconButton(
-                          onPressed: onBack,
-                          icon: const material.Icon(material.Icons.arrow_back),
-                          tooltip: context.l10n.filesBack,
-                        ),
-                        material.IconButton(
-                          onPressed: onForward,
-                          icon: const material.Icon(
-                            material.Icons.arrow_forward,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          Icon(
+                            material.Icons.folder_outlined,
+                            color: colors.accent,
+                            size: 19,
                           ),
-                          tooltip: context.l10n.filesForward,
-                        ),
-                        material.IconButton(
-                          onPressed: onUp,
-                          icon: const material.Icon(
-                            material.Icons.arrow_upward,
-                          ),
-                          tooltip: context.l10n.filesParentFolder,
-                        ),
-                        material.IconButton(
-                          onPressed: onRefresh,
-                          icon: const material.Icon(material.Icons.refresh),
-                          tooltip: context.l10n.filesRefresh,
-                        ),
-                        SizedBox(
-                          width: 200,
-                          child: Text(
-                            state.currentPath ?? context.l10n.filesNoDirectory,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 200,
-                          child: material.TextField(
-                            controller: searchController,
-                            enabled: onSearchChanged != null,
-                            onChanged: onSearchChanged,
-                            decoration: material.InputDecoration(
-                              labelText: context.l10n.filesFilterByName,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                color: colors.ink,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        material.DropdownButton<FileSortField>(
-                          value: state.options.sortField,
-                          items: [
-                            material.DropdownMenuItem(
-                              value: FileSortField.name,
-                              child: Text(context.l10n.commonName),
-                            ),
-                            material.DropdownMenuItem(
-                              value: FileSortField.size,
-                              child: Text(context.l10n.filesSize),
-                            ),
-                            material.DropdownMenuItem(
-                              value: FileSortField.modifiedAt,
-                              child: Text(context.l10n.filesDate),
-                            ),
-                            material.DropdownMenuItem(
-                              value: FileSortField.type,
-                              child: Text(context.l10n.filesType),
-                            ),
-                          ],
-                          onChanged: onSortChanged == null
-                              ? null
-                              : (value) {
-                                  if (value != null) onSortChanged!(value);
-                                },
-                        ),
-                        material.IconButton(
-                          onPressed: onToggleAscending,
-                          icon: material.Icon(
-                            state.options.ascending
-                                ? material.Icons.arrow_upward
-                                : material.Icons.arrow_downward,
+                          material.IconButton(
+                            tooltip: l.filesRefresh,
+                            onPressed: onRefresh,
+                            icon: const Icon(material.Icons.refresh),
                           ),
-                          tooltip: context.l10n.filesReverseOrder,
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        material.Switch(
-                          value: state.options.showHidden,
-                          onChanged: onToggleHidden,
-                        ),
-                        Text(context.l10n.filesShowHiddenFiles),
-
-                        material.TextButton.icon(
-                          onPressed: onAddBookmark,
-                          icon: const material.Icon(
-                            material.Icons.bookmark_add,
+                          material.PopupMenuButton<VoidCallback>(
+                            onSelected: (call) => call(),
+                            itemBuilder: (_) => [
+                              action(l.filesNewFolder, onCreateFolder),
+                              action(l.filesRename, onRename),
+                              action(l.filesMove, onMove),
+                              action(l.filesPermissions, onEditPermissions),
+                              action(l.commonDelete, onDelete),
+                              const material.PopupMenuDivider(),
+                              action(l.filesBookmarkPath, onAddBookmark),
+                              for (final bookmark in bookmarks)
+                                action(
+                                  bookmark.label,
+                                  onOpenBookmark == null
+                                      ? null
+                                      : () => onOpenBookmark!(bookmark),
+                                ),
+                              material.CheckedPopupMenuItem(
+                                checked: state.options.showHidden,
+                                enabled: onToggleHidden != null,
+                                value: () => onToggleHidden?.call(
+                                  !state.options.showHidden,
+                                ),
+                                child: Text(l.filesShowHiddenFiles),
+                              ),
+                            ],
                           ),
-                          label: Text(context.l10n.filesBookmarkPath),
-                        ),
-                        material.PopupMenuButton<FileBookmark>(
-                          enabled:
-                              onOpenBookmark != null && bookmarks.isNotEmpty,
-                          itemBuilder: (context) => bookmarks
-                              .map(
-                                (bookmark) =>
-                                    material.PopupMenuItem<FileBookmark>(
-                                      value: bookmark,
-                                      child: Text(bookmark.label),
-                                    ),
-                              )
-                              .toList(growable: false),
-                          onSelected: (bookmark) =>
-                              onOpenBookmark?.call(bookmark),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8),
-                            child: Icon(material.Icons.bookmarks),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (disabledReason != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(disabledReason!),
+                        ],
                       ),
-                    if (state.errorMessage != null)
+                    ),
+                    ColoredBox(
+                      color: colors.inset,
+                      child: Row(
+                        children: [
+                          for (final button in [
+                            (l.filesBack, onBack, material.Icons.arrow_back),
+                            (
+                              l.filesForward,
+                              onForward,
+                              material.Icons.arrow_forward,
+                            ),
+                            (
+                              l.filesParentFolder,
+                              onUp,
+                              material.Icons.arrow_upward,
+                            ),
+                          ])
+                            material.IconButton(
+                              tooltip: button.$1,
+                              onPressed: button.$2,
+                              icon: Icon(button.$3, size: 18),
+                            ),
+                          Expanded(
+                            child: Text(
+                              state.currentPath ?? l.filesNoDirectory,
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 13,
+                                color: colors.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: material.TextField(
+                              controller: searchController,
+                              enabled: onSearchChanged != null,
+                              onChanged: onSearchChanged,
+                              decoration: material.InputDecoration(
+                                hintText: l.filesFilterByName,
+                                prefixIcon: const Icon(
+                                  material.Icons.search,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ),
+                          material.PopupMenuButton<FileSortField>(
+                            enabled: onSortChanged != null,
+                            initialValue: state.options.sortField,
+                            onSelected: onSortChanged,
+                            icon: const Icon(material.Icons.sort),
+                            itemBuilder: (_) => [
+                              for (final field in FileSortField.values)
+                                material.PopupMenuItem(
+                                  value: field,
+                                  child: Text(switch (field) {
+                                    FileSortField.name => l.commonName,
+                                    FileSortField.size => l.filesSize,
+                                    FileSortField.modifiedAt => l.filesDate,
+                                    FileSortField.type => l.filesType,
+                                  }),
+                                ),
+                            ],
+                          ),
+                          material.IconButton(
+                            onPressed: onToggleAscending,
+                            icon: Icon(
+                              state.options.ascending
+                                  ? material.Icons.arrow_upward
+                                  : material.Icons.arrow_downward,
+                            ),
+                            tooltip: l.filesReverseOrder,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (disabledReason != null || state.errorMessage != null)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.all(12),
                         child: Text(
-                          context.l10n.diagnostic(state.errorMessage),
-                          style: const TextStyle(color: material.Colors.red),
-                        ),
-                      ),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        material.TextButton(
-                          onPressed: onCreateFolder,
-                          child: Text(context.l10n.filesNewFolder),
-                        ),
-                        material.TextButton(
-                          onPressed: onRename,
-                          child: Text(context.l10n.filesRename),
-                        ),
-                        material.TextButton(
-                          onPressed: onMove,
-                          child: Text(context.l10n.filesMove),
-                        ),
-                        material.TextButton(
-                          onPressed: onDelete,
-                          child: Text(context.l10n.commonDelete),
-                        ),
-                        material.TextButton(
-                          onPressed: onEditPermissions,
-                          child: Text(context.l10n.filesPermissions),
-                        ),
-
-                        Text(
-                          context.l10n.selectedItems(
-                            state.selectedPaths.length,
+                          state.errorMessage != null
+                              ? l.diagnostic(state.errorMessage)
+                              : disabledReason!,
+                          style: TextStyle(
+                            color: state.errorMessage == null
+                                ? colors.muted
+                                : material.Theme.of(context).colorScheme.error,
                           ),
                         ),
-                      ],
+                      ),
+                    Container(
+                      color: colors.inset,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: colors.muted,
+                          fontSize: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(flex: 3, child: Text(l.commonName)),
+                            if (dense) ...[
+                              Expanded(flex: 2, child: Text(l.filesType)),
+                              Expanded(child: Text(l.filesSize)),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),
             ),
             Expanded(
+              flex: 1,
               child: state.isLoading
                   ? const Center(child: material.CircularProgressIndicator())
                   : entries.isEmpty
-                  ? Center(child: Text(context.l10n.filesNoItems))
-                  : material.ListView.builder(
+                  ? Center(
+                      child: SingleChildScrollView(child: Text(l.filesNoItems)),
+                    )
+                  : ListView.separated(
+                      primary: false,
                       itemCount: entries.length,
+                      separatorBuilder: (_, _) => const material.Divider(),
                       itemBuilder: (context, index) {
                         final entry = entries[index];
                         final selected = state.selectedPaths.contains(
                           entry.path,
                         );
-                        return material.ListTile(
-                          onTap: onOpenEntry == null
-                              ? null
-                              : () => onOpenEntry!(entry),
-                          leading: material.Checkbox(
-                            value: selected,
-                            onChanged: onToggleSelection == null
-                                ? null
-                                : (value) =>
-                                      onToggleSelection!(entry, value ?? false),
-                          ),
-                          title: Text(entry.name),
-                          subtitle: Text(
-                            '${switch (entry.type) {
-                              FileEntryType.file => context.l10n.filesFile,
-                              FileEntryType.directory => context.l10n.filesDirectory,
-                              FileEntryType.symlink => context.l10n.filesSymbolicLink,
-                              FileEntryType.other => context.l10n.filesOther,
-                            }} · '
-                            '${entry.size == null ? '-' : context.formats.bytes(entry.size!)}'
-                            '${entry.permissions == null ? '' : ' · ${entry.permissions!.octal}'}'
-                            '${entry.linkTarget == null ? '' : '\n→ ${entry.linkTarget}'}',
-                          ),
-                          isThreeLine: entry.linkTarget != null,
-                          trailing: Text(
-                            entry.modifiedAt == null
-                                ? '-'
-                                : context.formats.timestamp(entry.modifiedAt!),
+                        final type = switch (entry.type) {
+                          FileEntryType.file => l.filesFile,
+                          FileEntryType.directory => l.filesDirectory,
+                          FileEntryType.symlink => l.filesSymbolicLink,
+                          FileEntryType.other => l.filesOther,
+                        };
+                        final size = entry.size == null
+                            ? '—'
+                            : context.formats.bytes(entry.size!);
+                        final details = [
+                          type,
+                          size,
+                          if (entry.modifiedAt != null)
+                            context.formats.timestamp(entry.modifiedAt!),
+                          if (entry.permissions != null)
+                            entry.permissions!.octal,
+                          if (entry.linkTarget != null) '→ ${entry.linkTarget}',
+                        ].join(' · ');
+                        return Semantics(
+                          selected: selected,
+                          child: material.Ink(
+                            color: selected ? colors.selection : colors.panel,
+                            child: material.InkWell(
+                              onTap: onOpenEntry == null
+                                  ? null
+                                  : () => onOpenEntry!(entry),
+                              child: Container(
+                                constraints: BoxConstraints(
+                                  minHeight: dense ? 37 : 48,
+                                ),
+                                padding: const EdgeInsets.only(right: 12),
+                                child: DefaultTextStyle.merge(
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: colors.ink,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 3,
+                                        child: Row(
+                                          children: [
+                                            material.Checkbox(
+                                              semanticLabel: entry.name,
+                                              visualDensity: dense
+                                                  ? material
+                                                        .VisualDensity
+                                                        .compact
+                                                  : null,
+                                              materialTapTargetSize: dense
+                                                  ? material
+                                                        .MaterialTapTargetSize
+                                                        .shrinkWrap
+                                                  : null,
+                                              value: selected,
+                                              onChanged:
+                                                  onToggleSelection == null
+                                                  ? null
+                                                  : (v) => onToggleSelection!(
+                                                      entry,
+                                                      v ?? false,
+                                                    ),
+                                            ),
+                                            Icon(
+                                              entry.type ==
+                                                      FileEntryType.directory
+                                                  ? material
+                                                        .Icons
+                                                        .folder_outlined
+                                                  : material
+                                                        .Icons
+                                                        .insert_drive_file_outlined,
+                                              color: colors.accent,
+                                              size: 16,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: material.Tooltip(
+                                                message: details,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(entry.name),
+                                                    if (!dense)
+                                                      Text(
+                                                        details,
+                                                        style: TextStyle(
+                                                          color: colors.muted,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (dense) ...[
+                                        Expanded(flex: 2, child: Text(type)),
+                                        Expanded(child: Text(size)),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         );
                       },
                     ),
+            ),
+            Container(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                l.selectedItems(state.selectedPaths.length),
+                style: TextStyle(fontSize: 12, color: colors.muted),
+              ),
             ),
           ],
         ),

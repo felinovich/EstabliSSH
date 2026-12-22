@@ -10,6 +10,7 @@ import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/adaptive/notice.dart';
 import '../../../sessions/domain/entities/ssh_session.dart';
 import '../../../sessions/domain/services/ssh_connection_factory.dart';
@@ -103,54 +104,70 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
               }
               return Column(
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 300,
-                        child: material.DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: _selectedSessionId,
-                          decoration: material.InputDecoration(
-                            labelText: context.l10n.commonSshSession,
-                          ),
-                          items: connected
-                              .map(
-                                (session) => material.DropdownMenuItem(
-                                  value: session.id,
-                                  child: Text(
-                                    '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+                  WorkspaceToolbar(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 300,
+                          child: material.DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: _selectedSessionId,
+                            decoration: material.InputDecoration(
+                              labelText: context.l10n.commonSshSession,
+                            ),
+                            items: connected
+                                .map(
+                                  (session) => material.DropdownMenuItem(
+                                    value: session.id,
+                                    child: Text(
+                                      '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+                                    ),
                                   ),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: _isConnected || _opening
-                              ? null
-                              : (value) => setState(() {
-                                  _selectedSessionId = value;
-                                }),
+                                )
+                                .toList(growable: false),
+                            onChanged: _isConnected || _opening
+                                ? null
+                                : (value) => setState(() {
+                                    _selectedSessionId = value;
+                                  }),
+                          ),
                         ),
-                      ),
 
-                      material.TextButton.icon(
-                        onPressed: _isConnected || _opening ? null : _openShell,
-                        icon: const material.Icon(material.Icons.play_arrow),
-                        label: Text(context.l10n.commonOpen),
-                      ),
-                      material.TextButton.icon(
-                        onPressed: _isConnected ? _closeShell : null,
-                        icon: const material.Icon(material.Icons.stop),
-                        label: Text(context.l10n.terminalClose),
-                      ),
-                    ],
+                        material.TextButton.icon(
+                          onPressed: _isConnected || _opening
+                              ? null
+                              : _openShell,
+                          icon: const material.Icon(material.Icons.play_arrow),
+                          label: Text(context.l10n.commonOpen),
+                        ),
+                        material.TextButton.icon(
+                          onPressed: _isConnected ? _closeShell : null,
+                          icon: const material.Icon(material.Icons.stop),
+                          label: Text(context.l10n.terminalClose),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Expanded(
                     child: Semantics(
                       label: context.l10n.terminalInput,
-                      child: TerminalView(_terminal, readOnly: !_isConnected),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: ColoredBox(
+                          color: const Color(0xff091421),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: TerminalView(
+                              _terminal,
+                              readOnly: !_isConnected,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

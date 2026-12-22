@@ -6,6 +6,7 @@ import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/adaptive/notice.dart';
 import '../../../../core/utils/opaque_id.dart';
 import '../../../connections/domain/entities/connection_profile.dart';
@@ -121,10 +122,9 @@ class _TunnelsPageState extends ConsumerState<TunnelsPage> {
                     child: configsAsync.when(
                       data: (configs) {
                         if (configs.isEmpty) {
-                          return Center(
-                            child: Text(
-                              context.l10n.tunnelNoTunnelConfigurations,
-                            ),
+                          return WorkspaceEmpty(
+                            material.Icons.route_outlined,
+                            context.l10n.tunnelNoTunnelConfigurations,
                           );
                         }
                         return material.ListView.separated(
@@ -134,7 +134,8 @@ class _TunnelsPageState extends ConsumerState<TunnelsPage> {
                             final config = configs[index];
                             final runtime = runtimeMap[config.id];
                             final state = runtime?.state ?? TunnelState.stopped;
-                            return material.ListTile(
+                            return WorkspaceRow(
+                              icon: material.Icons.route_outlined,
                               title: Text(config.name),
                               subtitle: Text(
                                 '${_typeLabel(config.type)} · '

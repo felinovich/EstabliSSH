@@ -28,7 +28,7 @@ class SettingsPage extends ConsumerWidget {
       child: material.Material(
         color: material.Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           child: preferences.when(
             data: (data) => _SettingsView(
               platform: platform,
@@ -92,33 +92,70 @@ class _SettingsViewState extends State<_SettingsView> {
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620),
+        constraints: const BoxConstraints(maxWidth: 880),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.settingsAppearance,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 12),
-              AdaptiveThemeSelector(
-                platform: widget.platform,
-                value: _current.themeMode,
-                onChanged: (mode) => _save(_current.copyWith(themeMode: mode)),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                context.l10n.settingsLanguage,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 12),
-              LanguageSelector(
-                platform: widget.platform,
-                value: _current.localeCode,
-                onChanged: _isSaving
-                    ? null
-                    : (code) => _save(_current.copyWith(localeCode: code)),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final dual =
+                      box.maxWidth >= 740 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 17;
+                  return Wrap(
+                    spacing: 24,
+                    runSpacing: 20,
+                    children: [
+                      for (final section in [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.settingsAppearance,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AdaptiveThemeSelector(
+                              platform: widget.platform,
+                              value: _current.themeMode,
+                              onChanged: (mode) =>
+                                  _save(_current.copyWith(themeMode: mode)),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.settingsLanguage,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            LanguageSelector(
+                              platform: widget.platform,
+                              value: _current.localeCode,
+                              onChanged: _isSaving
+                                  ? null
+                                  : (code) => _save(
+                                      _current.copyWith(localeCode: code),
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ])
+                        SizedBox(
+                          width: dual ? (box.maxWidth - 24) / 2 : box.maxWidth,
+                          child: section,
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
               Text(
@@ -158,9 +195,22 @@ class _SettingsViewState extends State<_SettingsView> {
                 ],
               ),
               const SizedBox(height: 24),
-              Text(
-                _secureStoreMessage(widget.secureStatus),
-                style: const TextStyle(fontSize: 13),
+              Row(
+                children: [
+                  Icon(
+                    widget.secureStatus == CredentialStoreAvailability.available
+                        ? material.Icons.lock_outline
+                        : material.Icons.info_outline,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _secureStoreMessage(widget.secureStatus),
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 28),
               _buildAboutSection(context),

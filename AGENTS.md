@@ -1081,6 +1081,14 @@ Pendientes para cierre formal de etapa 13:
 - Confirmación documental de titulares de derechos de autor.
 - Revisión jurídica final de obligaciones de redistribución por tienda y por dependencias LGPL de terceros (por ejemplo, Linux/Yaru).
 
+### Revisión visual de Flutter · 22 de diciembre de 2026
+
+Intervención transversal de presentación sobre las once rutas. Ver la [matriz de diseño](DESIGN.md) y la [prueba de capturas](test/workspace_test.dart). Se mantienen los estados de aceptación de las etapas. Sin cambios de dependencias, protocolos, persistencia ni distribución.
+
+- Flutter 3.50.3 y Dart 3.14.3 en macOS. `flutter analyze` sin incidencias. `flutter test` con 151 pruebas aprobadas y una omitida por falta de configuración de OpenSSH aislado. Formato de los 17 archivos Dart modificados y nuevos comprobado.
+- RF-01 a RF-15 y RF-17 a RF-22 con cobertura parcial según la matriz. Las 12 pruebas de la revisión visual recorren ambas luminosidades a 1280 × 800, 1024 × 768 y 390 × 844. Incluyen navegación, selección al cambiar el ancho, menús, identidad desconocida y cambiada, error, conflicto, interrupción, cambios pendientes, bucle local y acceso a licencias.
+- RF-16 con evidencia local en `private/ui-20261222/index.html`. Se compararon 66 capturas de la base `6c6d295` y 132 del rediseño. Son renders de widgets con raíces Cupertino y Material simuladas. La suite multilingüe también ejercita las demás familias. Quedan abiertas la validación en sistemas reales, la accesibilidad con tecnologías de asistencia y las pruebas integrales contra OpenSSH. Sin compilaciones de plataforma en esta intervención.
+
 ## 12. Procedimiento de entrega por etapa
 
 Antes de implementar:

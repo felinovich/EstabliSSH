@@ -122,3 +122,38 @@ Usos incorrectos:
 - Mezclar símbolo terminal y símbolo de red en un mismo lockup.
 - Incrustar la lámina original completa como icono.
 - Recolorear el logotipo fuera de variantes claras/oscuras/monocromas definidas.
+
+## Espacio de trabajo adaptativo de Flutter
+
+La paleta de las superficies se aplica desde [workspace.dart](lib/core/ui/adaptive/workspace.dart). La identidad gráfica de la etapa 12.1 mantiene sus variantes. Cada ejecución conserva su raíz visual y sus selectores de plataforma. El tema Material que reciben los controles compartidos y los diálogos también sigue la luminosidad elegida bajo Fluent y Cupertino.
+
+| Función | Claro | Oscuro |
+|---|---|---|
+| Fondo y panel | `#F3F6F8` y `#FFFFFF` | `#101A26` y `#142331` |
+| Texto y borde | `#182938` y `#D7E2E9` | `#E8F1F5` y `#2A4052` |
+| Acción y selección | `#0B6458` y `#D9F6ED` | `#79EED8` y `#20453F` |
+
+A 1280 × 800 con texto normal, la barra lateral ocupa 232 píxeles lógicos. La cabecera mide 61 y la barra de estado 32. Los paneles tienen radio 12, márgenes horizontales de 28 y separación de 14. Las filas del explorador parten de 38 con separador y crecen según el contenido. En ventanas compactas se puede alternar entre Local y Remoto. El menú de cada panel contiene operaciones, marcadores y archivos ocultos. El selector de orden está junto a la búsqueda.
+
+La navegación inferior da acceso directo a Conexiones, Explorador, Terminal y Transferencias. El menú de más opciones incluye Sesiones SSH. Configuración se puede cerrar para regresar al contexto previo. Si desde allí se elige otro módulo, el editor original comprueba los cambios pendientes antes de salir.
+
+### Matriz de revisión visual
+
+| Referencias | Rutas y estados de la aplicación | RF |
+|---|---|---|
+| 01–05, 20–21, M01–02 | `/connections` administra perfiles y autenticación. `/keys` administra identidades. `/sessions` conecta, solicita la verificación y muestra el error. Ante una clave cambiada solo se permite rechazar. | 02–06 |
+| 06–07, 22, M03, T01 | `/files` muestra una o dos ubicaciones, selección, filtro y ausencia de sesión. | 01, 07–08, 15 |
+| 08–09, M05 | `/transfers` muestra progreso confirmado, conflicto, fallo y acciones de la cola. El conflicto queda en la cola según la política existente. | 09–10 |
+| 10–12, M04, M06 | `/terminal` conserva Xterm3. `/editor` muestra el documento y confirma antes de descartar cambios. | 11–12 |
+| 13–15, M07–08 | `/tunnels` permite configurar el túnel. `/synchronization` conserva comparación y ejecución separadas. | 13–15 |
+| 16–18, M09 | `/settings` incluye idioma, apariencia, concurrencia, disponibilidad del almacén, Acerca de y acceso a licencias de Flutter. `/known-hosts` conserva la revocación explícita. | 04, 17–22 |
+| 19 | El monitor opcional queda fuera del encargo. | — |
+
+Para reproducir las capturas locales en macOS, crear la carpeta de salida y ejecutar la [prueba de widgets](test/workspace_test.dart) desde la raíz.
+
+```sh
+mkdir -p private/revision
+flutter test --dart-define=UI_OUTPUT=private/revision test/workspace_test.dart
+```
+
+El nombre de cada PNG combina ancho, tema y escenario. Las pruebas usan fuentes locales de sustitución, datos sintéticos y adaptadores en memoria. La prueba de licencias abre la vista del paquete y regresa. Las capturas se conservan fuera de Git. Revisar por separado fuentes del sistema, teclado, lectores de pantalla y selectores de archivos en dispositivos reales.

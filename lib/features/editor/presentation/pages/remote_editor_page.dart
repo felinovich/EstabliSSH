@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/adaptive/notice.dart';
 import '../../../sessions/domain/entities/ssh_session.dart';
 
@@ -79,6 +80,7 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
     return AdaptiveScaffold(
       platform: platform,
       title: context.l10n.navRemoteEditor,
+      beforeLeave: _confirmLeave,
       child: material.Material(
         color: material.Colors.transparent,
         child: Padding(
@@ -94,68 +96,70 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
               }
               return Column(
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 300,
-                        child: material.DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: _selectedSessionId,
-                          decoration: material.InputDecoration(
-                            labelText: context.l10n.commonSshSession,
-                          ),
-                          items: connected
-                              .map(
-                                (session) => material.DropdownMenuItem(
-                                  value: session.id,
-                                  child: Text(
-                                    '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+                  WorkspaceToolbar(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 300,
+                          child: material.DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: _selectedSessionId,
+                            decoration: material.InputDecoration(
+                              labelText: context.l10n.commonSshSession,
+                            ),
+                            items: connected
+                                .map(
+                                  (session) => material.DropdownMenuItem(
+                                    value: session.id,
+                                    child: Text(
+                                      '${session.profileAlias} · ${session.username}@${session.host}:${session.port}',
+                                    ),
                                   ),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: _isLoading || _isSaving
-                              ? null
-                              : (value) => setState(() {
-                                  _selectedSessionId = value;
-                                }),
-                        ),
-                      ),
-
-                      SizedBox(
-                        width: 300,
-                        child: material.TextField(
-                          controller: _pathController,
-                          decoration: material.InputDecoration(
-                            labelText: context.l10n.editorRemotePath,
-                            hintText: '/etc/config',
+                                )
+                                .toList(growable: false),
+                            onChanged: _isLoading || _isSaving
+                                ? null
+                                : (value) => setState(() {
+                                    _selectedSessionId = value;
+                                  }),
                           ),
                         ),
-                      ),
 
-                      material.TextButton.icon(
-                        onPressed: _isSaving || _isLoading
-                            ? null
-                            : _openRemoteFile,
-                        icon: const material.Icon(material.Icons.folder_open),
-                        label: Text(context.l10n.commonOpen),
-                      ),
-                      material.FilledButton.icon(
-                        onPressed:
-                            _isLoading ||
-                                _loadedSession != _selectedSessionId ||
-                                _isSaving ||
-                                _loadedPath == null ||
-                                _binaryDetected
-                            ? null
-                            : _saveRemoteFile,
-                        icon: const material.Icon(material.Icons.save),
-                        label: Text(context.l10n.commonSave),
-                      ),
-                    ],
+                        SizedBox(
+                          width: 300,
+                          child: material.TextField(
+                            controller: _pathController,
+                            decoration: material.InputDecoration(
+                              labelText: context.l10n.editorRemotePath,
+                              hintText: '/etc/config',
+                            ),
+                          ),
+                        ),
+
+                        material.TextButton.icon(
+                          onPressed: _isSaving || _isLoading
+                              ? null
+                              : _openRemoteFile,
+                          icon: const material.Icon(material.Icons.folder_open),
+                          label: Text(context.l10n.commonOpen),
+                        ),
+                        material.FilledButton.icon(
+                          onPressed:
+                              _isLoading ||
+                                  _loadedSession != _selectedSessionId ||
+                                  _isSaving ||
+                                  _loadedPath == null ||
+                                  _binaryDetected
+                              ? null
+                              : _saveRemoteFile,
+                          icon: const material.Icon(material.Icons.save),
+                          label: Text(context.l10n.commonSave),
+                        ),
+                      ],
+                    ),
                   ),
                   if (_binaryDetected)
                     Padding(
@@ -172,6 +176,11 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
                   Expanded(
                     child: material.TextField(
                       controller: _textController,
+                      style: const TextStyle(
+                        fontFamily: "monospace",
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
                       enabled:
                           !_isSaving &&
                           !_isLoading &&
@@ -201,30 +210,40 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
     );
   }
 
+  Future<bool> _confirmLeave({String? opening}) async {
+    if (_isSaving) return false;
+    if (_original == null || _original == _textController.text) return true;
+    return await material.showDialog<bool>(
+          context: context,
+          builder: (dialog) => material.AlertDialog(
+            scrollable: true,
+            title: Text(context.l10n.editorDiscardConfirm),
+            content: Text(opening ?? _loadedPath ?? ''),
+            actions: [
+              material.TextButton(
+                autofocus: true,
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(context.l10n.commonCancel),
+              ),
+              material.TextButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(
+                  opening == null
+                      ? context.l10n.commonOk
+                      : context.l10n.commonOpen,
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _openRemoteFile() async {
     final sessionId = _selectedSessionId;
     final path = _pathController.text.trim();
     if (sessionId == null || path.isEmpty) return;
-    if (_original != null && _original != _textController.text) {
-      final proceed = await material.showDialog<bool>(
-        context: context,
-        builder: (dialog) => material.AlertDialog(
-          title: Text(context.l10n.editorDiscardConfirm),
-          content: Text(path),
-          actions: [
-            material.TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: Text(context.l10n.commonCancel),
-            ),
-            material.TextButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(context.l10n.commonOpen),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || proceed != true) return;
-    }
+    if (!await _confirmLeave(opening: path) || !mounted) return;
     setState(() {
       _isLoading = true;
     });

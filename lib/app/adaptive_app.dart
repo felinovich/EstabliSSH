@@ -12,6 +12,7 @@ import 'package:yaru/yaru.dart';
 import '../core/platform/app_platform.dart';
 import '../core/theme/app_theme_mode.dart';
 import 'providers.dart';
+import '../core/ui/adaptive/workspace.dart';
 import 'routing/app_router.dart';
 
 class AdaptiveApp extends ConsumerWidget {
@@ -32,9 +33,28 @@ class AdaptiveApp extends ConsumerWidget {
             WidgetsBinding.instance.platformDispatcher.locales,
           );
 
+    Widget bridge(BuildContext context, Widget? child) {
+      final dark = switch (themeMode) {
+        AppThemeMode.system =>
+          MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+        AppThemeMode.light => false,
+        AppThemeMode.dark => true,
+      };
+      return material.Theme(
+        data: workspaceTheme(
+          material.ThemeData(
+            brightness: dark ? Brightness.dark : Brightness.light,
+          ),
+        ),
+        child: child!,
+      );
+    }
+
     switch (platform) {
       case AppPlatform.windows:
         return fluent.FluentApp.router(
+          builder: bridge,
+          debugShowCheckedModeBanner: false,
           routerConfig: router,
           title: 'EstabliSSH',
           themeMode: _fluentThemeMode(themeMode),
@@ -55,10 +75,11 @@ class AdaptiveApp extends ConsumerWidget {
         return YaruTheme(
           data: const YaruThemeData(),
           child: material.MaterialApp.router(
+            debugShowCheckedModeBanner: false,
             routerConfig: router,
             title: 'EstabliSSH',
-            theme: yaruLight,
-            darkTheme: yaruDark,
+            theme: workspaceTheme(yaruLight),
+            darkTheme: workspaceTheme(yaruDark),
             themeMode: _materialThemeMode(themeMode),
             locale: locale,
             localizationsDelegates: delegates,
@@ -69,6 +90,8 @@ class AdaptiveApp extends ConsumerWidget {
       case AppPlatform.macos:
       case AppPlatform.ios:
         return cupertino.CupertinoApp.router(
+          builder: bridge,
+          debugShowCheckedModeBanner: false,
           routerConfig: router,
           title: 'EstabliSSH',
           theme: _cupertinoTheme(themeMode),
@@ -79,22 +102,11 @@ class AdaptiveApp extends ConsumerWidget {
         );
       case AppPlatform.android:
         return material.MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           routerConfig: router,
           title: 'EstabliSSH',
-          theme: material.ThemeData(
-            useMaterial3: true,
-            colorScheme: material.ColorScheme.fromSeed(
-              seedColor: const material.Color(0xFF2F6FED),
-            ),
-          ),
-          darkTheme: material.ThemeData(
-            useMaterial3: true,
-            brightness: material.Brightness.dark,
-            colorScheme: material.ColorScheme.fromSeed(
-              seedColor: const material.Color(0xFF2F6FED),
-              brightness: material.Brightness.dark,
-            ),
-          ),
+          theme: workspaceTheme(material.ThemeData.light()),
+          darkTheme: workspaceTheme(material.ThemeData.dark()),
           themeMode: _materialThemeMode(themeMode),
           locale: locale,
           localizationsDelegates: delegates,
@@ -131,16 +143,16 @@ class AdaptiveApp extends ConsumerWidget {
       case AppThemeMode.light:
         return const cupertino.CupertinoThemeData(
           brightness: cupertino.Brightness.light,
-          primaryColor: cupertino.Color(0xFF2F6FED),
+          primaryColor: cupertino.Color(0xff0b6458),
         );
       case AppThemeMode.dark:
         return const cupertino.CupertinoThemeData(
           brightness: cupertino.Brightness.dark,
-          primaryColor: cupertino.Color(0xFF6E9BFF),
+          primaryColor: cupertino.Color(0xff79eed8),
         );
       case AppThemeMode.system:
         return const cupertino.CupertinoThemeData(
-          primaryColor: cupertino.Color(0xFF2F6FED),
+          primaryColor: cupertino.Color(0xff0b6458),
         );
     }
   }

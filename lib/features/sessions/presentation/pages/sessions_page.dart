@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:establissh/core/localization/diagnostics.dart';
 import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/adaptive/notice.dart';
 import '../../../connections/domain/entities/connection_profile.dart';
 import '../../domain/entities/session_prompts.dart';
@@ -179,7 +180,10 @@ class SessionsPage extends ConsumerWidget {
         return material.AlertDialog(
           scrollable: true,
           title: Text(title),
-          content: Text(content),
+          content: Text(
+            content,
+            style: const TextStyle(fontFamily: 'monospace', height: 1.5),
+          ),
           actions: [
             material.TextButton(
               onPressed: () =>
@@ -278,34 +282,6 @@ class _SessionsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: Wrap(
-                  spacing: 8,
-                  children: [
-                    material.TextButton.icon(
-                      onPressed: () => context.go('/files'),
-                      icon: const material.Icon(material.Icons.folder_open),
-                      label: Text(context.l10n.navFileBrowser),
-                    ),
-                    material.TextButton.icon(
-                      onPressed: () => context.go('/transfers'),
-                      icon: const material.Icon(material.Icons.sync_alt),
-                      label: Text(context.l10n.navTransfers),
-                    ),
-                    material.TextButton.icon(
-                      onPressed: () => context.go('/terminal'),
-                      icon: const material.Icon(material.Icons.terminal),
-                      label: Text(context.l10n.navTerminal),
-                    ),
-                    material.TextButton.icon(
-                      onPressed: () => context.go('/editor'),
-                      icon: const material.Icon(material.Icons.edit),
-                      label: Text(context.l10n.sessionEditor),
-                    ),
-                  ],
-                ),
-              ),
               Text(
                 '${context.l10n.sessionActiveAndRecentSessions} · ${context.l10n.activeSessions(sessions.where((s) => s.state == SshSessionState.connected).length)}',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
@@ -323,15 +299,14 @@ class _SessionsView extends StatelessWidget {
                 separatorBuilder: (_, _) => const material.Divider(),
                 itemBuilder: (context, index) {
                   final session = sessions[index];
-                  return material.ListTile(
+                  return WorkspaceRow(
+                    icon: material.Icons.lan_outlined,
                     title: Text(session.profileAlias),
                     subtitle: Text(
                       '${session.username}@${session.host}:${session.port} · ${_stateLabel(context, session.state)}'
                       '${session.errorMessage == null ? '' : '\n${context.l10n.diagnostic(session.errorMessage)}'}',
                     ),
-                    isThreeLine: session.errorMessage != null,
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    trailing: Wrap(
                       children: [
                         if (session.state == SshSessionState.connected)
                           material.TextButton(
@@ -371,7 +346,8 @@ class _SessionsView extends StatelessWidget {
                 separatorBuilder: (_, _) => const material.Divider(height: 1),
                 itemBuilder: (context, index) {
                   final profile = profiles[index];
-                  return material.ListTile(
+                  return WorkspaceRow(
+                    icon: material.Icons.lan_outlined,
                     title: Text(profile.alias),
                     subtitle: Text(
                       '${profile.username}@${profile.host}:${profile.port}',

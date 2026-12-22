@@ -63,58 +63,63 @@ class _SynchronizationPageState extends ConsumerState<SynchronizationPage> {
                     ? null
                     : connected.first.id;
               }
-              return Column(
-                children: [
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          _buildForm(connected),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            children: [
-                              material.FilledButton.icon(
-                                onPressed: _isComparing ? null : _compare,
-                                icon: const material.Icon(
-                                  material.Icons.find_in_page,
+              return LayoutBuilder(
+                builder: (context, area) => Column(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            area.maxHeight * (_plan == null ? 0.85 : 0.55),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            _buildForm(connected),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              children: [
+                                material.FilledButton.icon(
+                                  onPressed: _isComparing ? null : _compare,
+                                  icon: const material.Icon(
+                                    material.Icons.find_in_page,
+                                  ),
+                                  label: Text(context.l10n.syncCompare),
                                 ),
-                                label: Text(context.l10n.syncCompare),
-                              ),
-                              const SizedBox(width: 8),
-                              material.FilledButton.icon(
-                                onPressed: _plan == null || _isExecuting
-                                    ? null
-                                    : _execute,
-                                icon: const material.Icon(
-                                  material.Icons.play_arrow,
+                                const SizedBox(width: 8),
+                                material.FilledButton.icon(
+                                  onPressed: _plan == null || _isExecuting
+                                      ? null
+                                      : _execute,
+                                  icon: const material.Icon(
+                                    material.Icons.play_arrow,
+                                  ),
+                                  label: Text(context.l10n.syncExecutePlan),
                                 ),
-                                label: Text(context.l10n.syncExecutePlan),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          if (_result != null)
-                            material.Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(
-                                  '${context.l10n.syncCompared}: ${context.formats.integer(_result!.compared)} · '
-                                  '${context.l10n.syncQueued}: ${context.formats.integer(_result!.queuedTransfers)} · '
-                                  '${context.l10n.syncDirectories}: ${context.formats.integer(_result!.createdDirectories)} · '
-                                  '${context.l10n.syncConflicts}: ${context.formats.integer(_result!.conflicts)} · '
-                                  '${context.l10n.syncErrors}: ${context.formats.integer(_result!.errors)} · '
-                                  '${context.formats.bytes(_result!.bytesQueued)}',
-                                ),
-                              ),
+                              ],
                             ),
-                          const SizedBox(height: 8),
-                        ],
+                            const SizedBox(height: 8),
+                            if (_result != null)
+                              material.Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text(
+                                    '${context.l10n.syncCompared}: ${context.formats.integer(_result!.compared)} · '
+                                    '${context.l10n.syncQueued}: ${context.formats.integer(_result!.queuedTransfers)} · '
+                                    '${context.l10n.syncDirectories}: ${context.formats.integer(_result!.createdDirectories)} · '
+                                    '${context.l10n.syncConflicts}: ${context.formats.integer(_result!.conflicts)} · '
+                                    '${context.l10n.syncErrors}: ${context.formats.integer(_result!.errors)} · '
+                                    '${context.formats.bytes(_result!.bytesQueued)}',
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(child: _buildPlanList()),
-                ],
+                    Expanded(child: _buildPlanList()),
+                  ],
+                ),
               );
             },
             error: (error, stackTrace) =>
@@ -128,127 +133,117 @@ class _SynchronizationPageState extends ConsumerState<SynchronizationPage> {
   }
 
   Widget _buildForm(List<SshSession> sessions) {
+    final stacked =
+        MediaQuery.sizeOf(context).width < 720 ||
+        MediaQuery.textScalerOf(context).scale(14) > 20;
+    Widget pair(List<Widget> fields) => stacked
+        ? Column(
+            children: [fields.first, const SizedBox(height: 12), fields.last],
+          )
+        : Row(
+            children: [
+              Expanded(child: fields.first),
+              const SizedBox(width: 12),
+              Expanded(child: fields.last),
+            ],
+          );
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: material.DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _selectedSessionId,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.commonSshSession,
-                ),
-                items: sessions
-                    .map(
-                      (item) => material.DropdownMenuItem(
-                        value: item.id,
-                        child: Text(
-                          '${item.profileAlias} · ${item.username}@${item.host}:${item.port}',
-                        ),
-                      ),
-                    )
-                    .toList(growable: false),
-                onChanged: (value) => setState(() {
-                  _selectedSessionId = value;
-                }),
-              ),
+        pair([
+          material.DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: _selectedSessionId,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.commonSshSession,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: material.DropdownButtonFormField<SyncDirection>(
-                isExpanded: true,
-                initialValue: _direction,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.syncDirection,
-                ),
-                items: SyncDirection.values
-                    .map(
-                      (direction) => material.DropdownMenuItem(
-                        value: direction,
-                        child: Text(
-                          direction == SyncDirection.localToRemote
-                              ? context.l10n.syncLocalRemote
-                              : context.l10n.syncRemoteLocal,
-                        ),
-                      ),
-                    )
-                    .toList(growable: false),
-                onChanged: (value) => setState(() {
-                  _direction = value ?? SyncDirection.localToRemote;
-                }),
-              ),
+            items: sessions
+                .map(
+                  (item) => material.DropdownMenuItem(
+                    value: item.id,
+                    child: Text(
+                      '${item.profileAlias} · ${item.username}@${item.host}:${item.port}',
+                    ),
+                  ),
+                )
+                .toList(growable: false),
+            onChanged: (value) => setState(() {
+              _selectedSessionId = value;
+            }),
+          ),
+
+          material.DropdownButtonFormField<SyncDirection>(
+            isExpanded: true,
+            initialValue: _direction,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.syncDirection,
             ),
-          ],
-        ),
+            items: SyncDirection.values
+                .map(
+                  (direction) => material.DropdownMenuItem(
+                    value: direction,
+                    child: Text(
+                      direction == SyncDirection.localToRemote
+                          ? context.l10n.syncLocalRemote
+                          : context.l10n.syncRemoteLocal,
+                    ),
+                  ),
+                )
+                .toList(growable: false),
+            onChanged: (value) => setState(() {
+              _direction = value ?? SyncDirection.localToRemote;
+            }),
+          ),
+        ]),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: material.TextField(
-                controller: _localRootController,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.syncLocalDirectory,
-                ),
-              ),
+        pair([
+          material.TextField(
+            controller: _localRootController,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.syncLocalDirectory,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: material.TextField(
-                controller: _remoteRootController,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.syncRemoteDirectory,
-                ),
-              ),
+          ),
+
+          material.TextField(
+            controller: _remoteRootController,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.syncRemoteDirectory,
             ),
-          ],
-        ),
+          ),
+        ]),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: material.TextField(
-                controller: _includePatternsController,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.syncIncludePatternsCommaSeparated,
-                ),
-              ),
+        pair([
+          material.TextField(
+            controller: _includePatternsController,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.syncIncludePatternsCommaSeparated,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: material.TextField(
-                controller: _excludePatternsController,
-                decoration: material.InputDecoration(
-                  labelText: context.l10n.syncExcludePatternsCommaSeparated,
-                ),
-              ),
+          ),
+
+          material.TextField(
+            controller: _excludePatternsController,
+            decoration: material.InputDecoration(
+              labelText: context.l10n.syncExcludePatternsCommaSeparated,
             ),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: material.CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.syncIncludeSubdirectories),
-                value: _includeSubdirectories,
-                onChanged: (value) => setState(() {
-                  _includeSubdirectories = value ?? true;
-                }),
-              ),
-            ),
-            Expanded(
-              child: material.CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.syncIncludeHiddenFiles),
-                value: _includeHidden,
-                onChanged: (value) => setState(() {
-                  _includeHidden = value ?? false;
-                }),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ]),
+        pair([
+          material.CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.syncIncludeSubdirectories),
+            value: _includeSubdirectories,
+            onChanged: (value) => setState(() {
+              _includeSubdirectories = value ?? true;
+            }),
+          ),
+          material.CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.syncIncludeHiddenFiles),
+            value: _includeHidden,
+            onChanged: (value) => setState(() {
+              _includeHidden = value ?? false;
+            }),
+          ),
+        ]),
       ],
     );
   }

@@ -5,6 +5,7 @@ import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../domain/entities/known_host_entry.dart';
 
 class KnownHostsPage extends ConsumerWidget {
@@ -25,11 +26,9 @@ class KnownHostsPage extends ConsumerWidget {
           child: knownHosts.when(
             data: (items) {
               if (items.isEmpty) {
-                return Center(
-                  child: Text(
-                    context.l10n.trustEmpty,
-                    textAlign: TextAlign.center,
-                  ),
+                return WorkspaceEmpty(
+                  material.Icons.verified_user_outlined,
+                  context.l10n.trustEmpty,
                 );
               }
               return material.ListView.separated(
@@ -37,12 +36,12 @@ class KnownHostsPage extends ConsumerWidget {
                 separatorBuilder: (_, _) => const material.Divider(),
                 itemBuilder: (context, index) {
                   final host = items[index];
-                  return material.ListTile(
+                  return WorkspaceRow(
+                    icon: material.Icons.verified_user_outlined,
                     title: Text('${host.host}:${host.port}'),
                     subtitle: Text(
                       '${host.algorithm} · ${host.fingerprint}\n${host.status == HostTrustStatus.trusted ? context.l10n.securityTrusted : context.l10n.securityRevoked}',
                     ),
-                    isThreeLine: true,
                     trailing: host.status == HostTrustStatus.revoked
                         ? null
                         : material.TextButton(

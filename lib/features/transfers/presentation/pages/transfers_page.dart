@@ -5,6 +5,7 @@ import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../sessions/domain/entities/ssh_session.dart';
 import '../../domain/entities/transfer_task.dart';
 
@@ -28,8 +29,9 @@ class TransfersPage extends ConsumerWidget {
           child: tasks.when(
             data: (items) {
               if (items.isEmpty) {
-                return Center(
-                  child: Text(context.l10n.transferNoTransfersRecorded),
+                return WorkspaceEmpty(
+                  material.Icons.swap_vert,
+                  context.l10n.transferNoTransfersRecorded,
                 );
               }
               return material.ListView.separated(
@@ -37,13 +39,61 @@ class TransfersPage extends ConsumerWidget {
                 separatorBuilder: (_, _) => const material.Divider(),
                 itemBuilder: (context, index) {
                   if (index == 0) {
-                    return Text(
-                      context.l10n.pendingTransfers(
-                        items
-                            .where(
-                              (task) => task.state == TransferState.pending,
-                            )
-                            .length,
+                    int count(TransferState state) =>
+                        items.where((task) => task.state == state).length;
+                    final l = context.l10n;
+                    final colors = WorkspaceColors.of(context);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          for (final stat in [
+                            (
+                              material.Icons.schedule,
+                              l.pendingTransfers(count(TransferState.pending)),
+                            ),
+                            (
+                              material.Icons.swap_vert,
+                              '${l.transferInProgress} · ${context.formats.integer(count(TransferState.running))}',
+                            ),
+                            (
+                              material.Icons.check_circle_outline,
+                              '${l.transferCompleted} · ${context.formats.integer(count(TransferState.completed))}',
+                            ),
+                            (
+                              material.Icons.info_outline,
+                              '${l.transferNeedsAttention} · ${context.formats.integer(count(TransferState.attention))}',
+                            ),
+                          ])
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.inset,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(stat.$1, size: 16, color: colors.accent),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      stat.$2,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     );
                   }
@@ -72,7 +122,10 @@ class TransfersPage extends ConsumerWidget {
                     )
                     ..write('${context.l10n.commonRemote}: ${task.remotePath}');
 
-                  return material.ListTile(
+                  return WorkspaceRow(
+                    icon: task.direction == TransferDirection.upload
+                        ? material.Icons.upload
+                        : material.Icons.download,
                     title: Text(
                       '${context.l10n.transferBatch} ${task.batchId.substring(0, 8)}',
                     ),
@@ -96,15 +149,20 @@ class TransfersPage extends ConsumerWidget {
                         ),
                         if (task.errorCode != null)
                           Text(
-                            task.errorCode == 'permission_denied'
+                            task.errorCode == 'conflict'
+                                ? context.l10n.syncConflict
+                                : task.errorCode == 'permission_denied'
                                 ? context.l10n.errorPermissionDenied
                                 : context.l10n.errorTransfer,
-                            style: const TextStyle(color: material.Colors.red),
+                            style: TextStyle(
+                              color: material.Theme.of(context)
+                                  .colorScheme
+                                  .error,
+                            ),
                           ),
                       ],
                     ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    trailing: Wrap(
                       children: [
                         if (task.state == TransferState.running ||
                             task.state == TransferState.preparing ||

@@ -1,3 +1,7 @@
+import 'package:establissh/features/connections/domain/entities/connection_profile.dart';
+import 'package:establissh/features/connections/domain/repositories/connection_profiles_repository.dart';
+import 'package:establissh/features/remote_files/domain/repositories/remote_file_system.dart';
+import 'package:establissh/features/transfers/domain/entities/transfer_task.dart';
 import 'package:xterm3/xterm.dart' show TerminalView;
 
 import 'dart:async';
@@ -52,6 +56,10 @@ ProviderContainer fixture(
   SshSessionManager? manager,
   List<SshSession> sessions = const [],
   List<FileEntry> entries = const [],
+  List<ConnectionProfile> profiles = const [],
+  List<TransferTask> transfers = const [],
+  RemoteFileSystem? remote,
+  ConnectionProfilesRepository? repository,
 }) {
   final files = _Files();
   when(files.resolveInitialDirectory).thenAnswer((_) async => '/');
@@ -86,13 +94,16 @@ ProviderContainer fixture(
       appDatabaseProvider.overrideWithValue(db),
       preferencesRepositoryProvider.overrideWithValue(preferences),
       localFileSystemProvider.overrideWithValue(files),
-      profilesProvider.overrideWith((_) => Stream.value(const [])),
+      profilesProvider.overrideWith((_) => Stream.value(profiles)),
+      if (remote != null) remoteFileSystemProvider.overrideWithValue(remote),
+      if (repository != null)
+        connectionProfilesRepositoryProvider.overrideWithValue(repository),
       if (manager != null) sshSessionManagerProvider.overrideWithValue(manager),
       sshSessionsProvider.overrideWith((_) => Stream.value(sessions)),
       sshIdentitiesProvider.overrideWith((_) => Stream.value(const [])),
       knownHostsProvider.overrideWith((_) => Stream.value(const [])),
       fileBookmarksProvider.overrideWith((_) => Stream.value(const [])),
-      transferTasksProvider.overrideWith((_) => Stream.value(const [])),
+      transferTasksProvider.overrideWith((_) => Stream.value(transfers)),
       tunnelConfigurationsProvider.overrideWith((_) => Stream.value(const [])),
       tunnelSessionsProvider.overrideWith((_) => Stream.value(const [])),
       credentialStoreAvailabilityProvider.overrideWith(
@@ -297,10 +308,16 @@ void main() {
       UncontrolledProviderScope(container: c, child: const EstabliSSHApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Connexions'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('workspace-title'))).data,
+      'Connexions',
+    );
     dispatcher.localesTestValue = const [Locale('es')];
     await tester.pumpAndSettle();
-    expect(find.text('Conexiones'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('workspace-title'))).data,
+      'Conexiones',
+    );
     router.go('/editor');
     await tester.pumpAndSettle();
     final field = find.byType(EditableText).last;

@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:establissh/core/localization/diagnostics.dart';
 import 'package:establissh/core/localization/formatters.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/ui/adaptive/adaptive_scaffold.dart';
+import '../../../../core/ui/adaptive/workspace.dart';
 import '../../../../core/ui/branding/establissh_branding.dart';
 import '../../../connections/application/services/connection_profile_service.dart';
 import '../../../connections/domain/entities/connection_profile.dart';
@@ -32,54 +33,32 @@ class ConnectionsPage extends ConsumerWidget {
             slivers: [
               SliverToBoxAdapter(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Column(
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        material.TextField(
-                          onChanged: (value) => ref
-                              .read(profileSearchQueryProvider.notifier)
-                              .update(value),
-                          decoration: material.InputDecoration(
-                            labelText: context.l10n.connectionSearchProfiles,
-                            hintText: context.l10n.connectionAliasServerOrUser,
+                        SizedBox(
+                          width: 360,
+                          child: material.TextField(
+                            onChanged: (value) => ref
+                                .read(profileSearchQueryProvider.notifier)
+                                .update(value),
+                            decoration: material.InputDecoration(
+                              prefixIcon: const Icon(material.Icons.search),
+                              labelText: context.l10n.connectionSearchProfiles,
+                              hintText:
+                                  context.l10n.connectionAliasServerOrUser,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 8),
                         material.FilledButton.icon(
                           onPressed: () => _openProfileDialog(context, ref),
-                          icon: const material.Icon(material.Icons.add),
+                          icon: const Icon(material.Icons.add),
                           label: Text(context.l10n.connectionNewProfile),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        material.TextButton(
-                          onPressed: () => context.go('/sessions'),
-                          child: Text(context.l10n.navSshSessions),
-                        ),
-                        material.TextButton(
-                          onPressed: () => context.go('/files'),
-                          child: Text(context.l10n.navFiles),
-                        ),
-                        material.TextButton(
-                          onPressed: () => context.go('/keys'),
-                          child: Text(context.l10n.navSshIdentities),
-                        ),
-                        material.TextButton(
-                          onPressed: () => context.go('/known-hosts'),
-                          child: Text(context.l10n.navTrustedServers),
-                        ),
-                        material.TextButton(
-                          onPressed: () => context.go('/tunnels'),
-                          child: Text(context.l10n.navSshTunnels),
-                        ),
-                        material.TextButton(
-                          onPressed: () => context.go('/synchronization'),
-                          child: Text(context.l10n.navSynchronization),
                         ),
                       ],
                     ),
@@ -101,6 +80,10 @@ class ConnectionsPage extends ConsumerWidget {
                               const SizedBox(height: 12),
                               Text(
                                 context.l10n.connectionNoConnectionProfiles,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 20,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -113,13 +96,13 @@ class ConnectionsPage extends ConsumerWidget {
                       separatorBuilder: (_, _) => const material.Divider(),
                       itemBuilder: (context, index) {
                         final profile = items[index];
-                        return material.ListTile(
+                        return WorkspaceRow(
+                          icon: material.Icons.dns_outlined,
                           title: Text(profile.alias),
                           subtitle: Text(
                             '${profile.username}@${profile.host}:${profile.port} · ${_authLabel(context, profile.authenticationKind)}',
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          trailing: Wrap(
                             children: [
                               material.IconButton(
                                 tooltip: context.l10n.commonEdit,
