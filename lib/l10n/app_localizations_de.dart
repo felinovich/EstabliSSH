@@ -323,7 +323,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get securityTrustAndConnect => 'Vertrauen und verbinden';
 
   @override
-  String get securityReplaceTrust => 'Vertrauen ersetzen';
+  String get editorDiscardConfirm => 'Ungespeicherte Änderungen verwerfen?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -502,8 +502,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get terminalInput => 'Eingabe';
 
   @override
-  String get terminalInputHint =>
-      'Geben Sie einen Befehl ein und drücken Sie Senden';
+  String get terminalPasteConfirm => 'Mehrere Zeilen an das Terminal senden?';
 
   @override
   String get transferNoTransfersRecorded =>

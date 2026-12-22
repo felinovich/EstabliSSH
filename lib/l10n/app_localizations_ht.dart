@@ -321,7 +321,7 @@ class AppLocalizationsHt extends AppLocalizations {
   String get securityTrustAndConnect => 'Fè l konfyans epi konekte';
 
   @override
-  String get securityReplaceTrust => 'Ranplase konfyans';
+  String get editorDiscardConfirm => 'Jete chanjman ki poko anrejistre yo?';
 
   @override
   String get securityInteractiveAuthentication => 'Otantikasyon entèaktif';
@@ -497,7 +497,7 @@ class AppLocalizationsHt extends AppLocalizations {
   String get terminalInput => 'Antre';
 
   @override
-  String get terminalInputHint => 'Antre yon kòmand epi peze Voye';
+  String get terminalPasteConfirm => 'Voye plizyè liy nan tèminal la?';
 
   @override
   String get transferNoTransfersRecorded => 'Pa gen transfè anrejistre.';

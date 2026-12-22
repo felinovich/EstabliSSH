@@ -46,3 +46,21 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Configuración local y material de distribución
+.vscode/
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.sqlite*
+*.db
+/private/
+/official/
+/assets/branding/originals/
+__pycache__/

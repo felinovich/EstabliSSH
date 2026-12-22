@@ -85,6 +85,7 @@ void main() {
       );
 
       expect(session.profileId, 'profile-1');
+      expect(session.hostFingerprint, _FakeConnectionFactory.hostFingerprint);
       await _waitForState(
         latest: () => latestSessions,
         expected: SshSessionState.connected,
@@ -379,6 +380,7 @@ class _FakeSftpClient implements SshSftpClient {
     String path,
     Uint8List bytes, {
     bool truncate = true,
+    bool exclusive = false,
   }) async {}
 
   @override
@@ -386,6 +388,7 @@ class _FakeSftpClient implements SshSftpClient {
     String path,
     Stream<Uint8List> chunks, {
     bool truncate = true,
+    bool exclusive = false,
   }) async {}
 
   @override

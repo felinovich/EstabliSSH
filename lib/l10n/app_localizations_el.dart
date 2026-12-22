@@ -325,7 +325,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get securityTrustAndConnect => 'Εμπιστοσύνη και σύνδεση';
 
   @override
-  String get securityReplaceTrust => 'Αντικατάσταση εμπιστοσύνης';
+  String get editorDiscardConfirm => 'Απόρριψη μη αποθηκευμένων αλλαγών;';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -506,8 +506,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get terminalInput => 'Είσοδος';
 
   @override
-  String get terminalInputHint =>
-      'Πληκτρολογήστε μια εντολή και πατήστε Αποστολή';
+  String get terminalPasteConfirm => 'Αποστολή πολλών γραμμών στο τερματικό;';
 
   @override
   String get transferNoTransfersRecorded => 'Δεν έχουν καταγραφεί μεταφορές.';

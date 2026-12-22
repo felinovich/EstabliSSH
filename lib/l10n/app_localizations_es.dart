@@ -320,7 +320,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get securityTrustAndConnect => 'Confiar y conectar';
 
   @override
-  String get securityReplaceTrust => 'Reemplazar confianza';
+  String get editorDiscardConfirm => '¿Descartar los cambios sin guardar?';
 
   @override
   String get securityInteractiveAuthentication => 'Autenticación interactiva';
@@ -498,7 +498,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get terminalInput => 'Entrada';
 
   @override
-  String get terminalInputHint => 'Escriba un comando y presione Enviar';
+  String get terminalPasteConfirm => '¿Enviar varias líneas a la terminal?';
 
   @override
   String get transferNoTransfersRecorded =>

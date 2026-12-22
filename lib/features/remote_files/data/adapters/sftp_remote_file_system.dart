@@ -40,6 +40,11 @@ class SftpRemoteFileSystem implements RemoteFileSystem {
         if (item.filename == '.' || item.filename == '..') {
           continue;
         }
+        if (item.filename.isEmpty ||
+            item.filename.contains('/') ||
+            item.filename.contains('\x00')) {
+          throw const FormatException('invalid_filename');
+        }
         final hidden = item.filename.startsWith('.');
         if (!options.showHidden && hidden) {
           continue;

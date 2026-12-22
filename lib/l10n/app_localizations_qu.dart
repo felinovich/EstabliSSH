@@ -322,7 +322,7 @@ class AppLocalizationsQu extends AppLocalizations {
   String get securityTrustAndConnect => 'Iñiy hinaspa tinkiy';
 
   @override
-  String get securityReplaceTrust => 'Iñisqata rantichiy';
+  String get editorDiscardConfirm => 'Mana waqaychasqa tikraykunata saqiychu?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -502,8 +502,7 @@ class AppLocalizationsQu extends AppLocalizations {
   String get terminalInput => 'Yaykuy';
 
   @override
-  String get terminalInputHint =>
-      'Kamachiyta qillqay, hinaspa Apachiyta ñit\'iy';
+  String get terminalPasteConfirm => 'Achka siqikunata terminalman apachiychu?';
 
   @override
   String get transferNoTransfersRecorded =>

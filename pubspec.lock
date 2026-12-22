@@ -209,6 +209,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cupertino_icons:
+    dependency: "direct main"
+    description:
+      name: cupertino_icons
+      sha256: b7cc2390aac296c083bea762859413eb1cf5b630c70e0c7e4d831018f762a8b2
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
   cupertino_ui:
     dependency: "direct main"
     description:
@@ -1161,6 +1169,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.2.0"
+  xterm3:
+    dependency: "direct main"
+    description:
+      name: xterm3
+      sha256: "333b44649b59bb0c9761b3021b4c4a5726a3593f9bdcdd63cd8b9378e6d57021"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.6.0"
   yaml:
     dependency: transitive
     description:
@@ -1217,6 +1233,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.4"
+  zmodem:
+    dependency: transitive
+    description:
+      name: zmodem
+      sha256: "3b7e5b29f3a7d8aee472029b05165a68438eff2f3f7766edf13daba1e297adbf"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.6"
 sdks:
   dart: ">=3.14.3 <4.0.0"
   flutter: ">=3.47.0"

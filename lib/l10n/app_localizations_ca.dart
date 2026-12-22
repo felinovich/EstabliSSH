@@ -321,7 +321,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get securityTrustAndConnect => 'Confia i connecta';
 
   @override
-  String get securityReplaceTrust => 'Substitueix la confiança';
+  String get editorDiscardConfirm => 'Vols descartar els canvis sense desar?';
 
   @override
   String get securityInteractiveAuthentication => 'Autenticació interactiva';
@@ -500,7 +500,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get terminalInput => 'Entrada';
 
   @override
-  String get terminalInputHint => 'Introduïu una ordre i premeu Envia';
+  String get terminalPasteConfirm => 'Vols enviar diverses línies al terminal?';
 
   @override
   String get transferNoTransfersRecorded =>

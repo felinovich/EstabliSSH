@@ -302,6 +302,7 @@ class _FakeRemoteFileSystem implements RemoteFileSystem {
 
 class _FakeSyncSessionManager implements SshSessionManager {
   final _session = SshSession(
+    hostFingerprint: 'SHA256:test',
     id: 'session-1',
     profileId: 'profile-1',
     profileAlias: 'Main',

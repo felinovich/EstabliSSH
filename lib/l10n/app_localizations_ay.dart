@@ -324,7 +324,7 @@ class AppLocalizationsAy extends AppLocalizations {
   String get securityTrustAndConnect => 'Atinisiña ukat mayachasiña';
 
   @override
-  String get securityReplaceTrust => 'Atinisiñ mayjt\'ayaña';
+  String get editorDiscardConfirm => 'Jan imata mayjt’äwinak apanukuñati?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -502,7 +502,7 @@ class AppLocalizationsAy extends AppLocalizations {
   String get terminalInput => 'Mantaña';
 
   @override
-  String get terminalInputHint => 'Kamachi qillqaña ukat Apayaña limt\'aña';
+  String get terminalPasteConfirm => 'Walja chimpunak terminalar apayañati?';
 
   @override
   String get transferNoTransfersRecorded =>

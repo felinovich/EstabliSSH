@@ -1,5 +1,27 @@
 import 'package:flutter/widgets.dart';
 
+abstract final class ProductIdentity {
+  static const name = 'EstabliSSH';
+  static const sponsor = 'Felmabit';
+  static const _defaultSite = 'https://establissh.felmabit.com/';
+  static String get website {
+    final url = Uri.tryParse(
+      const String.fromEnvironment(
+        'ESTABLISSH_SITE',
+        defaultValue: _defaultSite,
+      ),
+    );
+    return url != null &&
+            url.scheme == 'https' &&
+            url.host.isNotEmpty &&
+            url.userInfo.isEmpty &&
+            !url.hasQuery &&
+            !url.hasFragment
+        ? url.toString()
+        : _defaultSite;
+  }
+}
+
 enum EstabliSSHBrandVariant { light, dark, monochromeWhite, monochromeDark }
 
 class EstabliSSHLogo extends StatelessWidget {
@@ -14,7 +36,7 @@ class EstabliSSHLogo extends StatelessWidget {
       _assetForVariant(variant),
       height: height,
       fit: BoxFit.contain,
-      semanticLabel: 'EstabliSSH',
+      semanticLabel: ProductIdentity.name,
     );
   }
 }
@@ -31,7 +53,7 @@ class EstabliSSHSymbol extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      semanticLabel: 'EstabliSSH symbol',
+      semanticLabel: ProductIdentity.name,
     );
   }
 }

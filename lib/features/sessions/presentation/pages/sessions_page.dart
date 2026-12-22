@@ -192,13 +192,6 @@ class SessionsPage extends ConsumerWidget {
                     Navigator.of(context).pop(HostVerificationAction.trust),
                 child: Text(context.l10n.securityTrustAndConnect),
               ),
-            if (prompt.reason == HostVerificationReason.keyChanged)
-              material.FilledButton(
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pop(HostVerificationAction.replaceTrust),
-                child: Text(context.l10n.securityReplaceTrust),
-              ),
           ],
         );
       },

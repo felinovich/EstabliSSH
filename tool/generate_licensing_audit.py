@@ -17,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUB_LOCK = ROOT / "pubspec.lock"
-PUB_CACHE = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
+import os
+PUB_CACHE = Path(os.environ.get("PUB_CACHE", Path.home() / ".pub-cache")) / "hosted" / "pub.dev"
 IOS_POD_LOCK = ROOT / "ios" / "Podfile.lock"
 MACOS_POD_LOCK = ROOT / "macos" / "Podfile.lock"
 IOS_SPM = ROOT / "ios" / "Runner.xcworkspace" / "xcshareddata" / "swiftpm" / "Package.resolved"
@@ -99,7 +100,7 @@ def resolve_hosted_licenses(packages: list[dict]) -> None:
             if path.exists():
                 license_file = path
                 break
-        package["license_file"] = str(license_file) if license_file else None
+        package["license_file"] = str(license_file.relative_to(PUB_CACHE)) if license_file else None
         if not license_file:
             package["license_detected"] = "UNKNOWN"
             continue

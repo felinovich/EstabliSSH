@@ -799,7 +799,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
           .enqueueUploads(
             sessionId: session.id,
             profileId: session.profileId,
-            hostFingerprint: '${session.host}:${session.port}',
+            hostFingerprint:
+                session.hostFingerprint ??
+                (throw StateError('host_unverified')),
             localPaths: selected,
             remoteDirectory: _remote.currentPath!,
             conflictPolicy: TransferConflictPolicy.ask,
@@ -821,7 +823,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
           .enqueueDownloads(
             sessionId: session.id,
             profileId: session.profileId,
-            hostFingerprint: '${session.host}:${session.port}',
+            hostFingerprint:
+                session.hostFingerprint ??
+                (throw StateError('host_unverified')),
             remotePaths: selected,
             localDirectory: _local.currentPath!,
             conflictPolicy: TransferConflictPolicy.ask,

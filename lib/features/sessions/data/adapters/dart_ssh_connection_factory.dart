@@ -12,12 +12,6 @@ class DartSshConnectionFactory implements SshConnectionFactory {
 
   @override
   Future<SshConnection> open(SshConnectionRequest request) async {
-    final socket = await SSHSocket.connect(
-      request.host,
-      request.port,
-      timeout: request.connectionTimeout,
-    );
-
     final keyPairs = <SSHKeyPair>[];
     for (final credential in request.privateKeys) {
       final parsed = SSHKeyPair.fromPem(
@@ -26,6 +20,12 @@ class DartSshConnectionFactory implements SshConnectionFactory {
       );
       keyPairs.addAll(parsed);
     }
+
+    final socket = await SSHSocket.connect(
+      request.host,
+      request.port,
+      timeout: request.connectionTimeout,
+    );
 
     final client = SSHClient(
       socket,
@@ -220,8 +220,12 @@ class _DartSshSftpClient implements SshSftpClient {
 
   @override
   Future<SshSftpAttributes> stat(String path, {bool followLink = true}) async {
-    final attrs = await _client.stat(path, followLink: followLink);
-    return _toAttributes(attrs);
+    try {
+      return _toAttributes(await _client.stat(path, followLink: followLink));
+    } on SftpStatusError catch (error) {
+      if (error.code == SftpStatusCode.noSuchFile) throw const RemoteMissing();
+      rethrow;
+    }
   }
 
   @override
@@ -279,8 +283,13 @@ class _DartSshSftpClient implements SshSftpClient {
     String path,
     Uint8List bytes, {
     bool truncate = true,
+    bool exclusive = false,
   }) async {
-    final mode = truncate
+    final mode = exclusive
+        ? (SftpFileOpenMode.create |
+              SftpFileOpenMode.write |
+              SftpFileOpenMode.exclusive)
+        : truncate
         ? (SftpFileOpenMode.create |
               SftpFileOpenMode.write |
               SftpFileOpenMode.truncate)
@@ -298,8 +307,13 @@ class _DartSshSftpClient implements SshSftpClient {
     String path,
     Stream<Uint8List> chunks, {
     bool truncate = true,
+    bool exclusive = false,
   }) async {
-    final mode = truncate
+    final mode = exclusive
+        ? (SftpFileOpenMode.create |
+              SftpFileOpenMode.write |
+              SftpFileOpenMode.exclusive)
+        : truncate
         ? (SftpFileOpenMode.create |
               SftpFileOpenMode.write |
               SftpFileOpenMode.truncate)

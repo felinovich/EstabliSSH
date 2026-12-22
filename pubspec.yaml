@@ -50,6 +50,8 @@ dependencies:
   crypto: ^3.0.8
   flutter_localizations:
     sdk: flutter
+  xterm3: ^6.6.0
+  cupertino_icons: ^2.0.0
 
 dev_dependencies:
   flutter_test:

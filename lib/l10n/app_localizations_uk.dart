@@ -323,7 +323,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get securityTrustAndConnect => 'Довіряти й під\'єднатися';
 
   @override
-  String get securityReplaceTrust => 'Замінити довіру';
+  String get editorDiscardConfirm => 'Відкинути незбережені зміни?';
 
   @override
   String get securityInteractiveAuthentication => 'Інтерактивна автентифікація';
@@ -502,7 +502,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get terminalInput => 'Введення';
 
   @override
-  String get terminalInputHint => 'Введіть команду та натисніть «Надіслати»';
+  String get terminalPasteConfirm => 'Надіслати кілька рядків у термінал?';
 
   @override
   String get transferNoTransfersRecorded => 'Передань не записано.';

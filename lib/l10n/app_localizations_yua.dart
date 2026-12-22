@@ -324,7 +324,8 @@ class AppLocalizationsYua extends AppLocalizations {
   String get securityTrustAndConnect => 'P\'at a wóol ti\' ka ookok';
 
   @override
-  String get securityReplaceTrust => 'Jel le ba\'ax p\'ata\'an a wóol ti\'o\'';
+  String get editorDiscardConfirm =>
+      '¿U p’áatal le k’eexilo’ob ma’ ta’aka’ano’obo’?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -507,8 +508,7 @@ class AppLocalizationsYua extends AppLocalizations {
   String get terminalInput => 'Okol';
 
   @override
-  String get terminalInputHint =>
-      'Ts\'íibt junp\'éel comando ka a p\'uchik Túuxt';
+  String get terminalPasteConfirm => '¿Tuxtik ya’ab ts’íib tu terminal?';
 
   @override
   String get transferNoTransfersRecorded => 'Mina\'an túuxtaj ts\'íibta\'an.';

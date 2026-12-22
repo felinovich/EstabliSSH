@@ -14,6 +14,24 @@ import '../../../sessions/domain/services/ssh_connection_factory.dart';
 import '../../domain/entities/transfer_task.dart';
 import '../../domain/repositories/transfer_tasks_repository.dart';
 
+class _Conflict implements Exception {}
+
+String safeDownloadName(String name) {
+  if (name.isEmpty ||
+      name == '.' ||
+      name == '..' ||
+      name.contains(RegExp(r'[\\/\x00]')) ||
+      (Platform.isWindows &&
+          (name.contains(RegExp(r'[<>:"|?*\x01-\x1f]|[ .]$')) ||
+              RegExp(
+                r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)',
+                caseSensitive: false,
+              ).hasMatch(name)))) {
+    throw const FormatException('invalid_filename');
+  }
+  return name;
+}
+
 class PlannedTransfer {
   const PlannedTransfer({
     required this.direction,
@@ -41,18 +59,36 @@ class TransferQueueManager {
   final _posix = p.posix;
   final _cancelRequested = <String>{};
 
+  final _waiting = <String>{};
   bool _isProcessing = false;
 
   Stream<List<TransferTask>> watchTasks() => _repository.watchAll();
 
   Future<void> cancel(String taskId) async {
+    final task = await _repository.getById(taskId);
+    if (task == null) return;
+    if (task.state == TransferState.pending) {
+      await _repository.updateState(id: taskId, state: TransferState.cancelled);
+      return;
+    }
+    if (task.state != TransferState.preparing &&
+        task.state != TransferState.running) {
+      return;
+    }
     _cancelRequested.add(taskId);
     await _repository.updateState(id: taskId, state: TransferState.cancelling);
   }
 
   Future<void> retry(String taskId, {required String sessionId}) async {
     final existing = await _repository.getById(taskId);
-    if (existing == null) return;
+    if (existing == null ||
+        !{
+          TransferState.failed,
+          TransferState.attention,
+          TransferState.cancelled,
+        }.contains(existing.state)) {
+      return;
+    }
     await _repository.save(
       existing.copyWith(
         confirmedBytes: 0,
@@ -166,7 +202,7 @@ class TransferQueueManager {
     await _sessionManager.withSftpClient(sessionId, (client) async {
       for (final remotePath in remotePaths) {
         final attrs = await client.stat(remotePath, followLink: false);
-        final remoteName = _posix.basename(remotePath);
+        final remoteName = safeDownloadName(_posix.basename(remotePath));
         if (attrs.type == SshSftpEntryType.file) {
           tasks.add(
             TransferTask(
@@ -263,6 +299,7 @@ class TransferQueueManager {
     final children = await client.listDirectory(remoteBase);
     for (final child in children) {
       if (child.filename == '.' || child.filename == '..') continue;
+      safeDownloadName(child.filename);
       final childRemotePath = _posix.join(remoteBase, child.filename);
       final relativePath = _posix.relative(
         childRemotePath,
@@ -277,7 +314,7 @@ class TransferQueueManager {
         await _collectRemoteFilesRecursively(
           client: client,
           remoteBase: childRemotePath,
-          localDirectory: localDirectory,
+          localDirectory: _localPath.dirname(localTarget),
           tasks: tasks,
           profileId: profileId,
           hostFingerprint: hostFingerprint,
@@ -331,7 +368,7 @@ class TransferQueueManager {
             direction: task.direction,
             localLocation: task.localLocation,
             remotePath: task.remotePath,
-            partialLocation: task.partialLocation,
+            partialLocation: '${task.partialLocation}.${task.id}',
             sourceSignature: task.sourceSignature,
             destinationSignature: task.destinationSignature,
             totalBytes: task.totalBytes,
@@ -356,7 +393,10 @@ class TransferQueueManager {
   }
 
   Future<void> _drainQueue({required String sessionId}) async {
-    if (_isProcessing) return;
+    if (_isProcessing) {
+      _waiting.add(sessionId);
+      return;
+    }
     _isProcessing = true;
     try {
       final session = _sessionManager.getSession(sessionId);
@@ -368,6 +408,11 @@ class TransferQueueManager {
       }
     } finally {
       _isProcessing = false;
+      if (_waiting.isNotEmpty) {
+        final next = _waiting.first;
+        _waiting.remove(next);
+        unawaited(_drainQueue(sessionId: next));
+      }
     }
   }
 
@@ -375,9 +420,7 @@ class TransferQueueManager {
     final list = await _repository.watchAll().first;
     for (final item in list) {
       if (item.profileId != profileId) continue;
-      if (item.state == TransferState.pending ||
-          item.state == TransferState.failed ||
-          item.state == TransferState.attention) {
+      if (item.state == TransferState.pending) {
         return item;
       }
     }
@@ -385,6 +428,16 @@ class TransferQueueManager {
   }
 
   Future<void> _runTask(String sessionId, TransferTask task) async {
+    final session = _sessionManager.getSession(sessionId);
+    if (session?.hostFingerprint == null ||
+        session!.hostFingerprint != task.hostFingerprint) {
+      await _repository.updateState(
+        id: task.id,
+        state: TransferState.attention,
+        errorCode: 'host_changed',
+      );
+      return;
+    }
     await _repository.updateState(
       id: task.id,
       state: TransferState.preparing,
@@ -408,6 +461,14 @@ class TransferQueueManager {
           state: TransferState.completed,
         );
       }
+    } on _Conflict {
+      await _repository.updateState(
+        id: task.id,
+        state: task.conflictPolicy == TransferConflictPolicy.skip
+            ? TransferState.skipped
+            : TransferState.attention,
+        errorCode: 'conflict',
+      );
     } catch (error) {
       final state = _cancelRequested.remove(task.id)
           ? TransferState.cancelled
@@ -424,10 +485,12 @@ class TransferQueueManager {
 
   Future<void> _uploadFile(String sessionId, TransferTask task) async {
     final source = File(task.localLocation);
-    if (!await source.exists()) {
+    if (await FileSystemEntity.type(source.path, followLinks: false) !=
+        FileSystemEntityType.file) {
       throw StateError('El origen local no existe: ${task.localLocation}');
     }
     final stat = await source.stat();
+    _checkSource(task, stat.size, stat.modified);
     final total = stat.size;
     await _repository.updateProgress(
       id: task.id,
@@ -444,16 +507,46 @@ class TransferQueueManager {
       final progress = stream.transform(
         StreamTransformer<List<int>, Uint8List>.fromHandlers(
           handleData: (chunk, sink) {
+            if (_cancelRequested.contains(task.id)) {
+              throw StateError("cancelled");
+            }
             confirmed += chunk.length;
             sink.add(Uint8List.fromList(chunk));
           },
         ),
       );
-      await client.writeFileStream(task.partialLocation!, progress);
+      await client.writeFileStream(
+        task.partialLocation!,
+        progress,
+        exclusive: true,
+      );
       if (_cancelRequested.contains(task.id)) {
         return;
       }
-      await client.rename(task.partialLocation!, task.remotePath);
+      final partial = await client.stat(
+        task.partialLocation!,
+        followLink: false,
+      );
+      if (partial.type != SshSftpEntryType.file ||
+          partial.size != total ||
+          confirmed != total ||
+          (await source.stat()).modified != stat.modified) {
+        throw _Conflict();
+      }
+      var destination = task.remotePath;
+      try {
+        final target = await client.stat(destination, followLink: false);
+        if (task.conflictPolicy == TransferConflictPolicy.rename) {
+          destination += '.${newOpaqueId("copy")}';
+        } else if (task.conflictPolicy != TransferConflictPolicy.replace ||
+            target.type != SshSftpEntryType.file) {
+          throw _Conflict();
+        }
+      } on RemoteMissing {
+        /* Nuevo destino. */
+      }
+      if (_cancelRequested.contains(task.id)) return;
+      await client.rename(task.partialLocation!, destination);
       await _repository.updateProgress(
         id: task.id,
         confirmedBytes: confirmed,
@@ -462,15 +555,34 @@ class TransferQueueManager {
     });
   }
 
+  void _checkSource(TransferTask task, int? size, DateTime? modified) {
+    final signature = task.sourceSignature;
+    if (signature == null) return;
+    final evidence = jsonDecode(signature) as Map<String, dynamic>;
+    if ((evidence['size'] != null && evidence['size'] != size) ||
+        (evidence['modifiedAt'] != null &&
+            evidence['modifiedAt'] != modified?.millisecondsSinceEpoch)) {
+      throw _Conflict();
+    }
+  }
+
   Future<void> _downloadFile(String sessionId, TransferTask task) async {
     final localFile = File(
       task.partialLocation ?? '${task.localLocation}.part',
     );
+    for (
+      var dir = localFile.absolute.parent;
+      dir.path != dir.parent.path;
+      dir = dir.parent
+    ) {
+      if (await FileSystemEntity.isLink(dir.path)) throw _Conflict();
+    }
     await localFile.parent.create(recursive: true);
 
     await _sessionManager.withSftpClient(sessionId, (client) async {
       final attrs = await client.stat(task.remotePath, followLink: false);
       final total = attrs.size;
+      _checkSource(task, total, attrs.modifyTime);
       var confirmed = 0;
       await _repository.updateProgress(
         id: task.id,
@@ -479,6 +591,10 @@ class TransferQueueManager {
         state: TransferState.running,
         clearError: true,
       );
+      if (attrs.type != SshSftpEntryType.file || total == null) {
+        throw _Conflict();
+      }
+      await localFile.create(exclusive: true);
       final sink = localFile.openWrite(mode: FileMode.writeOnly);
       try {
         await for (final chunk in client.readFileStream(task.remotePath)) {
@@ -487,6 +603,7 @@ class TransferQueueManager {
           }
           confirmed += chunk.length;
           sink.add(chunk);
+          await sink.flush();
           await _repository.updateProgress(
             id: task.id,
             confirmedBytes: confirmed,
@@ -501,7 +618,26 @@ class TransferQueueManager {
       }
       final target = File(task.localLocation);
       await target.parent.create(recursive: true);
-      await localFile.rename(task.localLocation);
+      final after = await client.stat(task.remotePath, followLink: false);
+      if (after.type != SshSftpEntryType.file ||
+          after.size != total ||
+          after.modifyTime != attrs.modifyTime ||
+          confirmed != total ||
+          await localFile.length() != total) {
+        throw _Conflict();
+      }
+      var destination = target.path;
+      final kind = await FileSystemEntity.type(destination, followLinks: false);
+      if (kind != FileSystemEntityType.notFound) {
+        if (task.conflictPolicy == TransferConflictPolicy.rename) {
+          destination += '.${newOpaqueId("copy")}';
+        } else if (kind != FileSystemEntityType.file ||
+            task.conflictPolicy != TransferConflictPolicy.replace) {
+          throw _Conflict();
+        }
+      }
+      if (_cancelRequested.contains(task.id)) return;
+      await localFile.rename(destination);
     });
   }
 
@@ -516,10 +652,8 @@ class TransferQueueManager {
         if (stat.type != SshSftpEntryType.directory) {
           throw StateError('La ruta remota no es carpeta: $current');
         }
-      } catch (_) {
-        try {
-          await client.createDirectory(current);
-        } catch (_) {}
+      } on RemoteMissing {
+        await client.createDirectory(current);
       }
     }
   }

@@ -237,21 +237,23 @@ class _SettingsViewState extends State<_SettingsView> {
             const SizedBox(height: 8),
             Text(context.l10n.aboutProductDescription),
             const SizedBox(height: 12),
-            Text('${context.l10n.aboutAppNameLabel}: EstabliSSH'),
+            Text('${context.l10n.aboutAppNameLabel}: ${ProductIdentity.name}'),
             Text('${context.l10n.aboutVersionLabel}: $version'),
             Text('${context.l10n.aboutBuildLabel}: $buildNumber'),
-            Text('${context.l10n.aboutBackedByLabel}: Felmabit'),
+            Text(
+              '${context.l10n.aboutBackedByLabel}: ${ProductIdentity.sponsor}',
+            ),
             Text(context.l10n.aboutOpenSourceValue),
             Text(context.l10n.aboutLicenseFamilyValue),
             Text(
-              '${context.l10n.aboutWebsiteLabel}: https://establissh.felmabit.com/',
+              '${context.l10n.aboutWebsiteLabel}: ${ProductIdentity.website}',
             ),
             const SizedBox(height: 8),
             material.TextButton(
               onPressed: () {
                 material.showLicensePage(
                   context: context,
-                  applicationName: 'EstabliSSH',
+                  applicationName: ProductIdentity.name,
                   applicationVersion: metadata.fullVersion,
                 );
               },

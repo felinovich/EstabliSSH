@@ -324,7 +324,8 @@ class AppLocalizationsGn extends AppLocalizations {
   String get securityTrustAndConnect => 'Ejerovia ha eike';
 
   @override
-  String get securityReplaceTrust => 'Emyengovia jerovia';
+  String get editorDiscardConfirm =>
+      '¿Emboyke umi ñemoambue ne’ĩrava eñongatu?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -500,7 +501,7 @@ class AppLocalizationsGn extends AppLocalizations {
   String get terminalInput => 'Jeike';
 
   @override
-  String get terminalInputHint => 'Ehai peteĩ tembiapoukapy ha ejopy Emondo';
+  String get terminalPasteConfirm => '¿Emondo heta tysýi terminal-pe?';
 
   @override
   String get transferNoTransfersRecorded => 'Ndaipóri ñembohasa mboguapypyre.';

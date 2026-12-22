@@ -322,7 +322,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get securityTrustAndConnect => 'Vertrouwen en verbinden';
 
   @override
-  String get securityReplaceTrust => 'Vertrouwen vervangen';
+  String get editorDiscardConfirm => 'Niet-opgeslagen wijzigingen verwijderen?';
 
   @override
   String get securityInteractiveAuthentication => 'Interactieve verificatie';
@@ -501,7 +501,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get terminalInput => 'Invoer';
 
   @override
-  String get terminalInputHint => 'Voer een commando in en druk op Versturen';
+  String get terminalPasteConfirm => 'Meerdere regels naar de terminal sturen?';
 
   @override
   String get transferNoTransfersRecorded => 'Geen overdrachten geregistreerd.';

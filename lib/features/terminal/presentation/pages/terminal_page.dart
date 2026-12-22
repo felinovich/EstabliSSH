@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+
+import 'package:xterm3/xterm.dart';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,17 @@ import '../../../../core/ui/adaptive/notice.dart';
 import '../../../sessions/domain/entities/ssh_session.dart';
 import '../../../sessions/domain/services/ssh_connection_factory.dart';
 
+class GuardedTerminal extends Terminal {
+  GuardedTerminal(this.confirm);
+  final Future<bool> Function(String) confirm;
+
+  @override
+  void paste(String text) async {
+    if (text.contains(RegExp(r'[\r\n]')) && !await confirm(text)) return;
+    super.paste(text);
+  }
+}
+
 class TerminalPage extends ConsumerStatefulWidget {
   const TerminalPage({super.key});
 
@@ -22,12 +34,42 @@ class TerminalPage extends ConsumerStatefulWidget {
 
 class _TerminalPageState extends ConsumerState<TerminalPage> {
   String? _selectedSessionId;
-  final _inputController = TextEditingController();
-  final _outputController = ScrollController();
+  bool _opening = false;
+  late final _terminal =
+      GuardedTerminal((value) async {
+          final channel = _shell;
+          final accepted = await material.showDialog<bool>(
+            context: context,
+            builder: (dialog) => material.AlertDialog(
+              title: Text(context.l10n.terminalPasteConfirm),
+              content: SingleChildScrollView(
+                child: Text(
+                  value.replaceAll('\r', '␍').replaceAll('\n', '↵\n'),
+                ),
+              ),
+              actions: [
+                material.TextButton(
+                  onPressed: () => Navigator.pop(dialog, false),
+                  child: Text(context.l10n.commonCancel),
+                ),
+                material.TextButton(
+                  onPressed: () => Navigator.pop(dialog, true),
+                  child: Text(context.l10n.commonSend),
+                ),
+              ],
+            ),
+          );
+          return mounted && accepted == true && channel == _shell;
+        })
+        ..onResize = (w, h, _, _) {
+          _shell?.resize(columns: w, rows: h);
+        }
+        ..onOutput = (data) => _shell?.stdin.add(utf8.encode(data));
+
   SshShellSession? _shell;
   StreamSubscription<String>? _stdoutSub;
   StreamSubscription<String>? _stderrSub;
-  final _buffer = StringBuffer();
+
   bool _isConnected = false;
 
   @override
@@ -35,8 +77,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     _stdoutSub?.cancel();
     _stderrSub?.cancel();
     _shell?.close();
-    _inputController.dispose();
-    _outputController.dispose();
+    _shell = null;
     super.dispose();
   }
 
@@ -85,14 +126,16 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                                 ),
                               )
                               .toList(growable: false),
-                          onChanged: (value) => setState(() {
-                            _selectedSessionId = value;
-                          }),
+                          onChanged: _isConnected || _opening
+                              ? null
+                              : (value) => setState(() {
+                                  _selectedSessionId = value;
+                                }),
                         ),
                       ),
 
                       material.TextButton.icon(
-                        onPressed: _isConnected ? null : _openShell,
+                        onPressed: _isConnected || _opening ? null : _openShell,
                         icon: const material.Icon(material.Icons.play_arrow),
                         label: Text(context.l10n.commonOpen),
                       ),
@@ -105,43 +148,10 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
                   ),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: material.Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      color: const Color(0xFF111827),
-                      child: SingleChildScrollView(
-                        controller: _outputController,
-                        child: Text(
-                          _buffer.toString(),
-                          style: const TextStyle(
-                            color: Color(0xFFE5E7EB),
-                            fontFamily: 'monospace',
-                            height: 1.3,
-                          ),
-                        ),
-                      ),
+                    child: Semantics(
+                      label: context.l10n.terminalInput,
+                      child: TerminalView(_terminal, readOnly: !_isConnected),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: material.TextField(
-                          controller: _inputController,
-                          enabled: _isConnected,
-                          decoration: material.InputDecoration(
-                            labelText: context.l10n.terminalInput,
-                            hintText: context.l10n.terminalInputHint,
-                          ),
-                          onSubmitted: (_) => _sendInput(),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      material.FilledButton(
-                        onPressed: _isConnected ? _sendInput : null,
-                        child: Text(context.l10n.commonSend),
-                      ),
-                    ],
                   ),
                 ],
               );
@@ -158,51 +168,55 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
 
   Future<void> _openShell() async {
     final sessionId = _selectedSessionId;
-    if (sessionId == null) return;
+    if (sessionId == null || _opening) return;
+    setState(() => _opening = true);
     try {
       final shell = await ref
           .read(sshSessionManagerProvider)
           .openShellSession(sessionId);
+      if (!mounted || _selectedSessionId != sessionId) {
+        shell.close();
+        return;
+      }
       _shell = shell;
+      shell.resize(columns: _terminal.viewWidth, rows: _terminal.viewHeight);
       _isConnected = true;
-      _buffer.clear();
+      _terminal.write('\x1bc\x1b[3J');
       _stdoutSub = shell.stdout
           .cast<List<int>>()
           .transform(const Utf8Decoder(allowMalformed: true))
-          .listen(_appendChunk);
+          .listen(
+            (data) {
+              if (_shell == shell) _terminal.write(data);
+            },
+            onError: (Object _) {
+              if (_shell == shell) _closeShell();
+            },
+          );
       _stderrSub = shell.stderr
           .cast<List<int>>()
           .transform(const Utf8Decoder(allowMalformed: true))
-          .listen(_appendChunk);
-      shell.done.then((_) {
-        if (!mounted) return;
-        setState(() {
-          _isConnected = false;
-        });
-      });
-      if (mounted) setState(() {});
-    } catch (error) {
-      if (mounted) showNotice(context, (l) => l.errorTerminal);
+          .listen(
+            (data) {
+              if (_shell == shell) _terminal.write(data);
+            },
+            onError: (Object _) {
+              if (_shell == shell) _closeShell();
+            },
+          );
+      void ended() {
+        if (mounted && shell == _shell) _closeShell();
+      }
+
+      shell.done.then((_) => ended(), onError: (Object _) => ended());
+    } catch (_) {
+      if (mounted) {
+        _closeShell();
+        showNotice(context, (l) => l.errorTerminal);
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
-  }
-
-  void _appendChunk(String chunk) {
-    _buffer.write(chunk);
-    if (!mounted) return;
-    setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_outputController.hasClients) return;
-      _outputController.jumpTo(_outputController.position.maxScrollExtent);
-    });
-  }
-
-  void _sendInput() {
-    final shell = _shell;
-    if (shell == null) return;
-    final value = _inputController.text;
-    if (value.isEmpty) return;
-    shell.stdin.add(Uint8List.fromList(utf8.encode('$value\n')));
-    _inputController.clear();
   }
 
   Future<void> _closeShell() async {

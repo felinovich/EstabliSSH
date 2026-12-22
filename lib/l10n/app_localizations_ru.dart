@@ -325,7 +325,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get securityTrustAndConnect => 'Доверять и подключиться';
 
   @override
-  String get securityReplaceTrust => 'Заменить доверие';
+  String get editorDiscardConfirm => 'Отменить несохранённые изменения?';
 
   @override
   String get securityInteractiveAuthentication =>
@@ -503,7 +503,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get terminalInput => 'Ввод';
 
   @override
-  String get terminalInputHint => 'Введите команду и нажмите «Отправить»';
+  String get terminalPasteConfirm => 'Отправить несколько строк в терминал?';
 
   @override
   String get transferNoTransfersRecorded => 'Передачи не записаны.';

@@ -1,3 +1,5 @@
+import 'package:xterm3/xterm.dart' show TerminalView;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -552,7 +554,12 @@ void main() {
       await tester.pumpAndSettle();
       bytes.add(Uint8List.fromList(data.skip(1).toList()));
       await tester.pumpAndSettle();
-      expect(find.text('λ · ñ · Ж'), findsOneWidget);
+      final terminal = tester
+          .widget<TerminalView>(find.byType(TerminalView))
+          .terminal;
+      expect(terminal.buffer.getText(), contains('λ · ñ · Ж'));
+      terminal.resize(96, 30);
+      verify(() => shell.resize(columns: 96, rows: 30)).called(1);
       verifyNever(shell.close);
       verify(() => manager.openShellSession('test')).called(1);
       done.complete();

@@ -737,11 +737,11 @@ abstract class AppLocalizations {
   /// **'Confiar y conectar'**
   String get securityTrustAndConnect;
 
-  /// No description provided for @securityReplaceTrust.
+  /// No description provided for @editorDiscardConfirm.
   ///
   /// In es, this message translates to:
-  /// **'Reemplazar confianza'**
-  String get securityReplaceTrust;
+  /// **'¿Descartar los cambios sin guardar?'**
+  String get editorDiscardConfirm;
 
   /// No description provided for @securityInteractiveAuthentication.
   ///
@@ -1073,11 +1073,11 @@ abstract class AppLocalizations {
   /// **'Entrada'**
   String get terminalInput;
 
-  /// No description provided for @terminalInputHint.
+  /// No description provided for @terminalPasteConfirm.
   ///
   /// In es, this message translates to:
-  /// **'Escriba un comando y presione Enviar'**
-  String get terminalInputHint;
+  /// **'¿Enviar varias líneas a la terminal?'**
+  String get terminalPasteConfirm;
 
   /// No description provided for @transferNoTransfersRecorded.
   ///

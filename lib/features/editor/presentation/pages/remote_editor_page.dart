@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../../../core/utils/opaque_id.dart';
+import '../../../sessions/domain/services/ssh_connection_factory.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' as material;
@@ -27,7 +30,35 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
   String? _selectedSessionId;
   final _pathController = TextEditingController();
   final _textController = TextEditingController();
+  String? _loadedSession;
   String? _loadedPath;
+  String? _original;
+  static const _limit = int.fromEnvironment(
+    'EDITOR_MAX_BYTES',
+    defaultValue: 2097152,
+  );
+
+  Future<Uint8List> _read(
+    SshSftpClient client,
+    String path,
+    SshSftpAttributes attrs,
+  ) async {
+    final size = attrs.size;
+    if (attrs.type != SshSftpEntryType.file ||
+        size == null ||
+        size < 0 ||
+        size > _limit) {
+      throw const _RemoteChanged();
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in client.readFileStream(path, length: size + 1)) {
+      if (bytes.length + chunk.length > size) throw const _RemoteChanged();
+      bytes.add(chunk);
+    }
+    if (bytes.length != size) throw const _RemoteChanged();
+    return bytes.takeBytes();
+  }
+
   int? _baseSize;
   int? _baseModifiedAtMs;
   bool _isLoading = false;
@@ -86,9 +117,11 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
                                 ),
                               )
                               .toList(growable: false),
-                          onChanged: (value) => setState(() {
-                            _selectedSessionId = value;
-                          }),
+                          onChanged: _isLoading || _isSaving
+                              ? null
+                              : (value) => setState(() {
+                                  _selectedSessionId = value;
+                                }),
                         ),
                       ),
 
@@ -98,19 +131,25 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
                           controller: _pathController,
                           decoration: material.InputDecoration(
                             labelText: context.l10n.editorRemotePath,
-                            hintText: '/etc/archivo.conf',
+                            hintText: '/etc/config',
                           ),
                         ),
                       ),
 
                       material.TextButton.icon(
-                        onPressed: _isLoading ? null : _openRemoteFile,
+                        onPressed: _isSaving || _isLoading
+                            ? null
+                            : _openRemoteFile,
                         icon: const material.Icon(material.Icons.folder_open),
                         label: Text(context.l10n.commonOpen),
                       ),
                       material.FilledButton.icon(
                         onPressed:
-                            _isSaving || _loadedPath == null || _binaryDetected
+                            _isLoading ||
+                                _loadedSession != _selectedSessionId ||
+                                _isSaving ||
+                                _loadedPath == null ||
+                                _binaryDetected
                             ? null
                             : _saveRemoteFile,
                         icon: const material.Icon(material.Icons.save),
@@ -133,7 +172,11 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
                   Expanded(
                     child: material.TextField(
                       controller: _textController,
-                      enabled: !_isLoading && !_binaryDetected,
+                      enabled:
+                          !_isSaving &&
+                          !_isLoading &&
+                          !_binaryDetected &&
+                          _loadedPath != null,
                       expands: true,
                       maxLines: null,
                       minLines: null,
@@ -162,19 +205,41 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
     final sessionId = _selectedSessionId;
     final path = _pathController.text.trim();
     if (sessionId == null || path.isEmpty) return;
+    if (_original != null && _original != _textController.text) {
+      final proceed = await material.showDialog<bool>(
+        context: context,
+        builder: (dialog) => material.AlertDialog(
+          title: Text(context.l10n.editorDiscardConfirm),
+          content: Text(path),
+          actions: [
+            material.TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(context.l10n.commonCancel),
+            ),
+            material.TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(context.l10n.commonOpen),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || proceed != true) return;
+    }
     setState(() {
       _isLoading = true;
-      _binaryDetected = false;
     });
     try {
       await ref.read(sshSessionManagerProvider).withSftpClient(sessionId, (
         client,
       ) async {
         final attrs = await client.stat(path, followLink: false);
-        final bytes = await client.readFileBytes(path);
+        final bytes = await _read(client, path, attrs);
+        if (!mounted) return;
         final isBinary = bytes.any((value) => value == 0);
         if (isBinary) {
           setState(() {
+            _original = null;
+            _loadedSession = null;
             _binaryDetected = true;
             _loadedPath = path;
             _baseSize = attrs.size;
@@ -188,6 +253,9 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
           _loadedPath = path;
           _baseSize = attrs.size;
           _baseModifiedAtMs = attrs.modifyTime?.millisecondsSinceEpoch;
+          _binaryDetected = false;
+          _loadedSession = sessionId;
+          _original = text;
           _textController.text = text;
         });
       });
@@ -205,28 +273,53 @@ class _RemoteEditorPageState extends ConsumerState<RemoteEditorPage> {
   Future<void> _saveRemoteFile() async {
     final sessionId = _selectedSessionId;
     final path = _loadedPath;
-    if (sessionId == null || path == null) return;
+    if (sessionId == null || sessionId != _loadedSession || path == null) {
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       await ref.read(sshSessionManagerProvider).withSftpClient(sessionId, (
         client,
       ) async {
+        final value = _textController.text;
+        final bytes = utf8.encode(value);
+        if (bytes.length > _limit) throw const _RemoteChanged();
         final current = await client.stat(path, followLink: false);
-        final currentSize = current.size;
-        final currentModifiedAt = current.modifyTime?.millisecondsSinceEpoch;
-        if (_baseSize != currentSize ||
-            _baseModifiedAtMs != currentModifiedAt) {
-          throw const _RemoteChanged();
+        final mode = current.permissions?.mode;
+        if (mode == null || (mode & 0xe00) != 0) throw const _RemoteChanged();
+        Future<void> check(SshSftpAttributes attrs) async {
+          if (_baseSize != attrs.size ||
+              _baseModifiedAtMs != attrs.modifyTime?.millisecondsSinceEpoch ||
+              attrs.permissions?.mode != mode ||
+              utf8.decode(await _read(client, path, attrs)) != _original) {
+            throw const _RemoteChanged();
+          }
         }
 
-        final bytes = utf8.encode(_textController.text);
+        await check(current);
         final tmpPath = p.posix.join(
           p.posix.dirname(path),
-          '.${p.posix.basename(path)}.establissh.tmp',
+          '.${newOpaqueId("establissh")}.tmp',
         );
-        await client.writeFileBytes(tmpPath, Uint8List.fromList(bytes));
-        await client.rename(tmpPath, path);
-
+        await client.writeFileBytes(tmpPath, bytes, exclusive: true);
+        try {
+          await client.setPermissions(tmpPath, mode & 0x1ff);
+          final temp = await client.stat(tmpPath, followLink: false);
+          if (utf8.decode(await _read(client, tmpPath, temp)) != value) {
+            throw const _RemoteChanged();
+          }
+          await check(await client.stat(path, followLink: false));
+          if (!mounted || _selectedSessionId != sessionId) {
+            throw const _RemoteChanged();
+          }
+          await client.rename(tmpPath, path);
+          _original = value;
+        } catch (_) {
+          try {
+            await client.removeFile(tmpPath);
+          } catch (_) {}
+          rethrow;
+        }
         final updated = await client.stat(path, followLink: false);
         _baseSize = updated.size;
         _baseModifiedAtMs = updated.modifyTime?.millisecondsSinceEpoch;

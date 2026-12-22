@@ -278,11 +278,12 @@ class DartSshSessionManager implements SshSessionManager {
     );
     _saveSession(initial);
 
-    final authMaterial = await _resolveAuthenticationMaterial(profile, input);
+    String? hostFingerprint;
     String? pendingFailure;
 
     SshConnection? connection;
     try {
+      final authMaterial = await _resolveAuthenticationMaterial(profile, input);
       connection = await _connectionFactory.open(
         SshConnectionRequest(
           host: profile.host,
@@ -304,6 +305,7 @@ class DartSshSessionManager implements SshSessionManager {
               publicKey: fingerprint,
               fingerprint: fingerprint,
             );
+            hostFingerprint = fingerprint;
             switch (decision.result) {
               case HostVerificationResult.trusted:
                 return true;
@@ -346,7 +348,7 @@ class DartSshSessionManager implements SshSessionManager {
                   pendingFailure = 'host_changed';
                   return false;
                 }
-                final action = await prompt(
+                await prompt(
                   HostVerificationPrompt(
                     host: profile.host,
                     port: profile.port,
@@ -357,16 +359,6 @@ class DartSshSessionManager implements SshSessionManager {
                         decision.conflictingTrusted?.fingerprint,
                   ),
                 );
-                if (action == HostVerificationAction.replaceTrust &&
-                    decision.conflictingTrusted != null) {
-                  await _knownHostsService.replaceTrust(
-                    previous: decision.conflictingTrusted!,
-                    newAlgorithm: algorithm,
-                    newPublicKey: fingerprint,
-                    newFingerprint: fingerprint,
-                  );
-                  return true;
-                }
                 pendingFailure = 'host_change_rejected';
                 return false;
             }
@@ -403,6 +395,7 @@ class DartSshSessionManager implements SshSessionManager {
       if (connected != null) {
         _saveSession(
           connected.copyWith(
+            hostFingerprint: hostFingerprint,
             state: SshSessionState.connected,
             updatedAt: DateTime.now().toUtc(),
             clearError: true,

@@ -20,9 +20,9 @@ DISTRIBUTION = ROOT / "distribution" / "branding"
 
 
 PALETTE = {
-    "brand_blue": "#0B2A4A",
-    "brand_teal": "#1AB7B3",
-    "brand_turquoise": "#7EECEA",
+    "brand_blue": "#242936",
+    "brand_teal": "#5582C2",
+    "brand_turquoise": "#A6CEFF",
     "bg_light": "#F4FAFF",
     "bg_dark": "#071B2E",
     "mono_dark": "#0A1D33",
@@ -41,7 +41,7 @@ def _ensure_dirs(paths: Iterable[Path]) -> None:
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.ImageFont:
-    candidates = [
+    candidates = ["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/System/Library/Fonts/Supplemental/Helvetica.ttc",
         "/Library/Fonts/Arial.ttf",
@@ -195,7 +195,6 @@ def _save_png(img: Image.Image, path: Path) -> None:
 
 
 def _create_brand_sources() -> Dict[str, Path]:
-    originals = ASSETS / "originals"
     master_terminal = ASSETS / "master" / "terminal"
     master_network = ASSETS / "master" / "network"
     logos_light = ASSETS / "logos" / "light"
@@ -206,7 +205,6 @@ def _create_brand_sources() -> Dict[str, Path]:
     splash = ASSETS / "splash"
     _ensure_dirs(
         [
-            originals,
             master_terminal,
             master_network,
             logos_light,
@@ -231,15 +229,6 @@ def _create_brand_sources() -> Dict[str, Path]:
     symbol_network = _draw_network_symbol(1024, _hex(PALETTE["brand_turquoise"]), _hex(PALETTE["brand_blue"]))
     icon_terminal = symbol_terminal.copy()
     icon_network = symbol_network.copy()
-
-    original_terminal = originals / "EstabliSSH-logo.png"
-    original_network = originals / "EstabliSSH-logo-red.png"
-    if not original_terminal.exists():
-        board = _compose_horizontal_logo(symbol_terminal, icon_terminal, dark=False)
-        _save_png(board.resize((2400, 1600), Image.Resampling.LANCZOS), original_terminal)
-    if not original_network.exists():
-        board = _compose_horizontal_logo(symbol_network, icon_network, dark=False)
-        _save_png(board.resize((2400, 1600), Image.Resampling.LANCZOS), original_network)
 
     _save_png(_compose_horizontal_logo(symbol_terminal, icon_terminal, dark=False), master_terminal / "establissh-logo-light.png")
     _save_png(_compose_horizontal_logo(symbol_terminal, icon_terminal, dark=True), master_terminal / "establissh-logo-dark.png")
@@ -300,8 +289,6 @@ def _create_brand_sources() -> Dict[str, Path]:
         "logo_dark": logos_dark / "establissh-logo-dark.png",
         "splash_light": splash / "splash-light.png",
         "splash_dark": splash / "splash-dark.png",
-        "original_terminal": original_terminal,
-        "original_network": original_network,
     }
 
 
@@ -358,7 +345,7 @@ def _generate_platform_icons(icon_master: Path, splash_light: Path, splash_dark:
         (p / "ic_launcher_round.xml").write_text(bg_xml, encoding="utf-8")
     colors_xml = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0B2A4A</color>
+    <color name="ic_launcher_background">#242936</color>
 </resources>
 """
     values = android_res / "values"
@@ -556,7 +543,7 @@ def _write_inventory(records: List[Record]) -> None:
     ]
     json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(["path", "format", "width", "height", "bytes", "alpha", "state", "purpose"])
         for item in records:
             writer.writerow([item.path, item.format, item.width, item.height, item.bytes, item.alpha, item.state, item.purpose])
@@ -570,26 +557,8 @@ def _write_inventory(records: List[Record]) -> None:
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _write_original_checksums(paths: Iterable[Path]) -> None:
-    checks = []
-    for path in paths:
-        rel = path.relative_to(ROOT).as_posix()
-        with Image.open(path) as image:
-            checks.append(
-                {
-                    "path": rel,
-                    "width": image.width,
-                    "height": image.height,
-                    "sha256": _sha256(path),
-                }
-            )
-    output = ASSETS / "originals" / "checksums.json"
-    output.write_text(json.dumps(checks, indent=2), encoding="utf-8")
-
-
 def generate_brand_assets() -> None:
     created = _create_brand_sources()
-    _write_original_checksums([created["original_terminal"], created["original_network"]])
     _generate_platform_icons(created["icon_master"], created["splash_light"], created["splash_dark"])
     records = _scan_images()
     _write_inventory(records)
@@ -598,8 +567,6 @@ def generate_brand_assets() -> None:
 
 def validate_brand_assets() -> int:
     required = [
-        ASSETS / "originals" / "EstabliSSH-logo.png",
-        ASSETS / "originals" / "EstabliSSH-logo-red.png",
         ASSETS / "icons" / "app-icon-master-1024.png",
         ROOT / "windows" / "runner" / "resources" / "app_icon.ico",
         ROOT / "android" / "app" / "src" / "main" / "res" / "mipmap-xxxhdpi" / "ic_launcher.png",
@@ -640,7 +607,7 @@ def validate_brand_assets() -> int:
     if ico_path.exists():
         try:
             with Image.open(ico_path) as ico:
-                frames = set()
+                frames = set(ico.ico.sizes())
                 for frame in range(getattr(ico, "n_frames", 1)):
                     ico.seek(frame)
                     frames.add((ico.width, ico.height))

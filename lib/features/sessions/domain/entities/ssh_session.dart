@@ -20,6 +20,7 @@ class SshSession {
     required this.state,
     required this.createdAt,
     required this.updatedAt,
+    this.hostFingerprint,
     this.errorMessage,
   });
 
@@ -32,6 +33,7 @@ class SshSession {
   final SshSessionState state;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? hostFingerprint;
   final String? errorMessage;
 
   bool get isActive =>
@@ -51,6 +53,7 @@ class SshSession {
     SshSessionState? state,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? hostFingerprint,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -64,6 +67,7 @@ class SshSession {
       state: state ?? this.state,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      hostFingerprint: hostFingerprint ?? this.hostFingerprint,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }

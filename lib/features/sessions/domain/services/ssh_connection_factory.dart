@@ -85,6 +85,10 @@ class SshSftpName {
   final SshSftpAttributes attributes;
 }
 
+class RemoteMissing implements Exception {
+  const RemoteMissing();
+}
+
 abstract interface class SshSftpClient {
   Future<String> absolute(String path);
   Future<List<SshSftpName>> listDirectory(String path);
@@ -104,11 +108,13 @@ abstract interface class SshSftpClient {
     String path,
     Uint8List bytes, {
     bool truncate = true,
+    bool exclusive = false,
   });
   Future<void> writeFileStream(
     String path,
     Stream<Uint8List> chunks, {
     bool truncate = true,
+    bool exclusive = false,
   });
   Stream<Uint8List> readFileStream(String path, {int? length, int offset});
   Future<void> close();

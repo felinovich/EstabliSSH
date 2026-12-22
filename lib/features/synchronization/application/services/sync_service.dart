@@ -64,12 +64,18 @@ class SyncService {
       final source = sourceMap[relativePath];
       final destination = destinationMap[relativePath];
       final sourcePath = configuration.direction == SyncDirection.localToRemote
-          ? _localPath.join(configuration.localRoot, relativePath)
+          ? _localPath.joinAll([
+              configuration.localRoot,
+              ..._remotePath.split(relativePath),
+            ])
           : _remoteJoin(configuration.remoteRoot, relativePath);
       final destinationPath =
           configuration.direction == SyncDirection.localToRemote
           ? _remoteJoin(configuration.remoteRoot, relativePath)
-          : _localPath.join(configuration.localRoot, relativePath);
+          : _localPath.joinAll([
+              configuration.localRoot,
+              ..._remotePath.split(relativePath),
+            ]);
 
       final kind = source?.kind ?? destination?.kind ?? SyncEntryKind.other;
       final classification = _classify(
@@ -144,7 +150,7 @@ class SyncService {
             createdDirectories++;
           } catch (error) {
             errors++;
-            messages.add('No se pudo crear ${entry.relativePath}: $error');
+            messages.add('No se pudo crear ${entry.relativePath}');
           }
           break;
         case SyncAction.copyFile:
@@ -193,7 +199,8 @@ class SyncService {
       batchId = await _transferQueueManager.enqueuePlannedTransfers(
         sessionId: sessionId,
         profileId: session.profileId,
-        hostFingerprint: '${session.host}:${session.port}',
+        hostFingerprint:
+            session.hostFingerprint ?? (throw StateError('host_unverified')),
         transfers: transfers,
       );
     }
@@ -240,7 +247,11 @@ class SyncService {
     );
     for (final entry in listing.entries) {
       if (entry.isSymlink) continue;
-      final relativePath = _localPath.relative(entry.path, from: root);
+      final relativePath = _remotePath.joinAll(
+        _localPath
+            .split(_localPath.relative(entry.path, from: root))
+            .map(safeDownloadName),
+      );
       if (!_isIncluded(relativePath, configuration)) {
         continue;
       }
@@ -287,6 +298,9 @@ class SyncService {
     for (final entry in listing.entries) {
       if (entry.isSymlink) continue;
       final relativePath = _remotePath.relative(entry.path, from: root);
+      for (final name in _remotePath.split(relativePath)) {
+        safeDownloadName(name);
+      }
       if (!_isIncluded(relativePath, configuration)) {
         continue;
       }
@@ -474,10 +488,6 @@ class SyncService {
       }
       return const _EntryValidation(canProceed: true, reason: '');
     } on FileSystemException {
-      if (entry.action == SyncAction.copyFile ||
-          entry.action == SyncAction.createDirectory) {
-        return const _EntryValidation(canProceed: true, reason: '');
-      }
       return _EntryValidation(
         canProceed: false,
         reason:
