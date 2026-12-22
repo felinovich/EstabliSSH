@@ -1,0 +1,1332 @@
+[
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+    "format": "png",
+    "width": 72,
+    "height": 72,
+    "bytes": 2535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+    "format": "png",
+    "width": 162,
+    "height": 162,
+    "bytes": 5434,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.png",
+    "format": "png",
+    "width": 162,
+    "height": 162,
+    "bytes": 3488,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+    "format": "png",
+    "width": 48,
+    "height": 48,
+    "bytes": 1610,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+    "format": "png",
+    "width": 108,
+    "height": 108,
+    "bytes": 3781,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_monochrome.png",
+    "format": "png",
+    "width": 108,
+    "height": 108,
+    "bytes": 2318,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+    "format": "png",
+    "width": 96,
+    "height": 96,
+    "bytes": 3412,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+    "format": "png",
+    "width": 216,
+    "height": 216,
+    "bytes": 7222,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+    "format": "png",
+    "width": 216,
+    "height": 216,
+    "bytes": 4516,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+    "format": "png",
+    "width": 144,
+    "height": 144,
+    "bytes": 4890,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+    "format": "png",
+    "width": 324,
+    "height": 324,
+    "bytes": 11106,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+    "format": "png",
+    "width": 324,
+    "height": 324,
+    "bytes": 7043,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+    "format": "png",
+    "width": 192,
+    "height": 192,
+    "bytes": 6233,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+    "format": "png",
+    "width": 432,
+    "height": 432,
+    "bytes": 14961,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+    "format": "png",
+    "width": 432,
+    "height": 432,
+    "bytes": 9560,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/icons/app-icon-alt-network-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 11583,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/icons/app-icon-foreground.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/icons/app-icon-master-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/icons/app-icon-monochrome.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9005,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 325,
+    "bytes": 48131,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark-2048.png",
+    "format": "png",
+    "width": 2048,
+    "height": 651,
+    "bytes": 103896,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark-256.png",
+    "format": "png",
+    "width": 256,
+    "height": 81,
+    "bytes": 10635,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark-512.png",
+    "format": "png",
+    "width": 512,
+    "height": 162,
+    "bytes": 23365,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61939,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/dark/establissh-logo-dark.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 1355,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 325,
+    "bytes": 49940,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light-2048.png",
+    "format": "png",
+    "width": 2048,
+    "height": 651,
+    "bytes": 106392,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light-256.png",
+    "format": "png",
+    "width": 256,
+    "height": 81,
+    "bytes": 11170,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light-512.png",
+    "format": "png",
+    "width": 512,
+    "height": 162,
+    "bytes": 24529,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61543,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/light/establissh-logo-light.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 1355,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/logos/monochrome/establissh-logo-black.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 60153,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/monochrome/establissh-logo-black.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 1355,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/logos/monochrome/establissh-logo-white.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 58999,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/logos/monochrome/establissh-logo-white.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 1355,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/master/network/establissh-logo-dark.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 84819,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/master/network/establissh-logo-light.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 84372,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/master/terminal/establissh-logo-dark.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61939,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/master/terminal/establissh-logo-light.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61543,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/originals/EstabliSSH-logo-red.png",
+    "format": "png",
+    "width": 2400,
+    "height": 1600,
+    "bytes": 305271,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/originals/EstabliSSH-logo.png",
+    "format": "png",
+    "width": 2400,
+    "height": 1600,
+    "bytes": 243894,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/splash/splash-dark.png",
+    "format": "png",
+    "width": 2048,
+    "height": 2048,
+    "bytes": 50810,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/splash/splash-light.png",
+    "format": "png",
+    "width": 2048,
+    "height": 2048,
+    "bytes": 50846,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-black.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-dark.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-light-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-light-2048.png",
+    "format": "png",
+    "width": 2048,
+    "height": 2048,
+    "bytes": 119221,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-light-256.png",
+    "format": "png",
+    "width": 256,
+    "height": 256,
+    "bytes": 7969,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-light-512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-light.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 11583,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-2048.png",
+    "format": "png",
+    "width": 2048,
+    "height": 2048,
+    "bytes": 176093,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-256.png",
+    "format": "png",
+    "width": 256,
+    "height": 256,
+    "bytes": 12213,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 20674,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-black.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 968,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-dark.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 968,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-light.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 968,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network-white.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 968,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-network.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 11583,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-terminal.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "assets/branding/symbols/establissh-symbol-white.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "distribution/branding/android/app_icon_512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/ios/app_icon_1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-128.png",
+    "format": "png",
+    "width": 128,
+    "height": 128,
+    "bytes": 4357,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-16.png",
+    "format": "png",
+    "width": 16,
+    "height": 16,
+    "bytes": 629,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-22.png",
+    "format": "png",
+    "width": 22,
+    "height": 22,
+    "bytes": 782,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-24.png",
+    "format": "png",
+    "width": 24,
+    "height": 24,
+    "bytes": 849,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-256.png",
+    "format": "png",
+    "width": 256,
+    "height": 256,
+    "bytes": 7969,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-32.png",
+    "format": "png",
+    "width": 32,
+    "height": 32,
+    "bytes": 1154,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-48.png",
+    "format": "png",
+    "width": 48,
+    "height": 48,
+    "bytes": 1610,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-64.png",
+    "format": "png",
+    "width": 64,
+    "height": 64,
+    "bytes": 2265,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/linux/establissh-96.png",
+    "format": "png",
+    "width": 96,
+    "height": 96,
+    "bytes": 3412,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/macos/app_icon_1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/previews/brand-overview.png",
+    "format": "png",
+    "width": 2200,
+    "height": 1600,
+    "bytes": 170772,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/previews/icon-sizes.png",
+    "format": "png",
+    "width": 1800,
+    "height": 460,
+    "bytes": 41922,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/repository/logo-readme-dark.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61939,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/repository/logo-readme-light.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61543,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/repository/repository-cover-1280x640.png",
+    "format": "png",
+    "width": 1280,
+    "height": 640,
+    "bytes": 52382,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/repository/symbol.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/apple-touch-icon.png",
+    "format": "png",
+    "width": 180,
+    "height": 180,
+    "bytes": 6078,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/favicon-16x16.png",
+    "format": "png",
+    "width": 16,
+    "height": 16,
+    "bytes": 629,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/favicon-32x32.png",
+    "format": "png",
+    "width": 32,
+    "height": 32,
+    "bytes": 1154,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/favicon-48x48.png",
+    "format": "png",
+    "width": 48,
+    "height": 48,
+    "bytes": 1610,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/favicon.ico",
+    "format": "ico",
+    "width": 32,
+    "height": 32,
+    "bytes": 2789,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/favicon.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "distribution/branding/stores/google-play-feature.png",
+    "format": "png",
+    "width": 1024,
+    "height": 500,
+    "bytes": 41085,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/google-play-icon.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/icon-192x192.png",
+    "format": "png",
+    "width": 192,
+    "height": 192,
+    "bytes": 6233,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/icon-512x512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/stores/icon-maskable-512x512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/website/logo-footer-white.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 58999,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/website/logo-header-dark.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61939,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/website/logo-header-light.png",
+    "format": "png",
+    "width": 2200,
+    "height": 700,
+    "bytes": 61543,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/website/social-share-1200x630.png",
+    "format": "png",
+    "width": 1200,
+    "height": 630,
+    "bytes": 46506,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "distribution/branding/windows/app_icon.ico",
+    "format": "ico",
+    "width": 256,
+    "height": 256,
+    "bytes": 24544,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 8280,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png",
+    "format": "png",
+    "width": 20,
+    "height": 20,
+    "bytes": 740,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png",
+    "format": "png",
+    "width": 40,
+    "height": 40,
+    "bytes": 1393,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png",
+    "format": "png",
+    "width": 60,
+    "height": 60,
+    "bytes": 2084,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png",
+    "format": "png",
+    "width": 29,
+    "height": 29,
+    "bytes": 1007,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png",
+    "format": "png",
+    "width": 58,
+    "height": 58,
+    "bytes": 2039,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png",
+    "format": "png",
+    "width": 87,
+    "height": 87,
+    "bytes": 2997,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png",
+    "format": "png",
+    "width": 40,
+    "height": 40,
+    "bytes": 1393,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png",
+    "format": "png",
+    "width": 80,
+    "height": 80,
+    "bytes": 2718,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png",
+    "format": "png",
+    "width": 120,
+    "height": 120,
+    "bytes": 4096,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png",
+    "format": "png",
+    "width": 120,
+    "height": 120,
+    "bytes": 4096,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png",
+    "format": "png",
+    "width": 180,
+    "height": 180,
+    "bytes": 6078,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png",
+    "format": "png",
+    "width": 76,
+    "height": 76,
+    "bytes": 2630,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png",
+    "format": "png",
+    "width": 152,
+    "height": 152,
+    "bytes": 5106,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
+    "format": "png",
+    "width": 167,
+    "height": 167,
+    "bytes": 5625,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png",
+    "format": "png",
+    "width": 168,
+    "height": 168,
+    "bytes": 3229,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png",
+    "format": "png",
+    "width": 336,
+    "height": 336,
+    "bytes": 6504,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png",
+    "format": "png",
+    "width": 504,
+    "height": 504,
+    "bytes": 9558,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/establissh.svg",
+    "format": "svg",
+    "width": 0,
+    "height": 0,
+    "bytes": 584,
+    "alpha": false,
+    "state": "ok",
+    "purpose": "vector asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/128x128/apps/establissh.png",
+    "format": "png",
+    "width": 128,
+    "height": 128,
+    "bytes": 4357,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/16x16/apps/establissh.png",
+    "format": "png",
+    "width": 16,
+    "height": 16,
+    "bytes": 629,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/22x22/apps/establissh.png",
+    "format": "png",
+    "width": 22,
+    "height": 22,
+    "bytes": 782,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/24x24/apps/establissh.png",
+    "format": "png",
+    "width": 24,
+    "height": 24,
+    "bytes": 849,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/256x256/apps/establissh.png",
+    "format": "png",
+    "width": 256,
+    "height": 256,
+    "bytes": 7969,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/32x32/apps/establissh.png",
+    "format": "png",
+    "width": 32,
+    "height": 32,
+    "bytes": 1154,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/48x48/apps/establissh.png",
+    "format": "png",
+    "width": 48,
+    "height": 48,
+    "bytes": 1610,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/512x512/apps/establissh.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/64x64/apps/establissh.png",
+    "format": "png",
+    "width": 64,
+    "height": 64,
+    "bytes": 2265,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "linux/runner/resources/hicolor/96x96/apps/establissh.png",
+    "format": "png",
+    "width": 96,
+    "height": 96,
+    "bytes": 3412,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+    "format": "png",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 9535,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png",
+    "format": "png",
+    "width": 128,
+    "height": 128,
+    "bytes": 4357,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png",
+    "format": "png",
+    "width": 16,
+    "height": 16,
+    "bytes": 629,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png",
+    "format": "png",
+    "width": 256,
+    "height": 256,
+    "bytes": 7969,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png",
+    "format": "png",
+    "width": 32,
+    "height": 32,
+    "bytes": 1154,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png",
+    "format": "png",
+    "width": 512,
+    "height": 512,
+    "bytes": 14361,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png",
+    "format": "png",
+    "width": 64,
+    "height": 64,
+    "bytes": 2265,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  },
+  {
+    "path": "windows/runner/resources/app_icon.ico",
+    "format": "ico",
+    "width": 256,
+    "height": 256,
+    "bytes": 24544,
+    "alpha": true,
+    "state": "ok",
+    "purpose": "generated asset"
+  }
+]

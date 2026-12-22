@@ -1,0 +1,14 @@
+GNU General Public License v3.0 (referencia principal)
+
+EstabliSSH adopta GPL-3.0-only para su código fuente propio.
+
+Texto oficial:
+
+- https://www.gnu.org/licenses/gpl-3.0.txt
+
+Resumen operativo del proyecto:
+
+- Licencia principal del código propio: GPL-3.0-only.
+- Licencias de terceros: inventariadas en `THIRD_PARTY_NOTICES.md`.
+- Referencias LGPL: solo para dependencias/componentes externos, no para el
+  código propio de EstabliSSH.

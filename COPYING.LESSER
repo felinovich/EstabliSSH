@@ -1,0 +1,14 @@
+GNU Lesser General Public License (referencia de terceros)
+
+Este archivo se conserva para obligaciones de redistribución de componentes
+externos que utilicen LGPL.
+
+No define la licencia principal del código propio de EstabliSSH.
+
+Textos oficiales de referencia:
+
+- LGPL-3.0: https://www.gnu.org/licenses/lgpl-3.0.txt
+- LGPL-2.1: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+
+La licencia principal del proyecto está definida en `LICENSE`
+(SPDX: GPL-3.0-only).

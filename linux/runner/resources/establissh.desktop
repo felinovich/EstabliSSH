@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=EstabliSSH
+Comment=Cliente SSH/SFTP multiplataforma de EstabliSSH
+Exec=establissh
+Icon=establissh
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=true
